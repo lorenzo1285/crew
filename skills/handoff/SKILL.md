@@ -1,0 +1,27 @@
+---
+name: handoff
+description: End-of-session handoff for the lead-dev-qa workflow — save and commit tracked work, bring progress.md up to date, update memory, remove leftover agent worktrees, push the feature branch and report. Use when the user ends a session ("save everything, commit, push and clear", "wrap up", "handoff").
+---
+
+# Session handoff
+
+The user's request to end the session is the OK to commit and push. Run these steps in order
+without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<main_branch>`.
+
+1. **Save.** Commit any tracked work still uncommitted, in the normal commit format
+   (`<TASK_ID>: <what changed>`). Git-ignored local files (notebooks, data extracts, scratch
+   files) are not committed: say they stay on disk only.
+2. **progress.md.** "Start here" in `<feature>/progress.md` must match the code: **Run**
+   (`/speckit-implement <next task>`), **Suite now**, **Next**, **In flight**, **Last updated**.
+   Replace `this commit` in earlier Done rows with their hash. If anything is stale, update it
+   and commit.
+3. **Memory.** Update the project memory (where work stopped, what comes next) and its index
+   line. Save any new user preference from the session as a feedback memory, with the reason.
+4. **Clean.** `git worktree list` must show only the main tree: remove any agent worktree and its
+   branch (`git worktree remove --force <path>`, `git branch -D <branch>`), then `git worktree prune`.
+   `git status` is clean.
+5. **Push.** `git push origin <feature branch>` (never `<main_branch>` directly). Check that
+   `git status -sb` no longer shows `ahead N`.
+6. **Report.** List the commits pushed, what stays local only, and the command for the next
+   session (`/speckit-implement <next task>`). Then ask the user to type `/clear`; you cannot clear
+   the conversation yourself.

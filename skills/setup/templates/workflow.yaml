@@ -1,0 +1,31 @@
+# Project settings for the lead-dev-qa workflow (plugin skills `workflow`, `handoff`, and the
+# dev / dev-light / dev-tests / qa agents read this file). Keep it in git.
+
+# Full test suite: the lead runs it before every commit; agents run it before reporting.
+test_command: "uv run pytest -q"
+# One test file or folder; {path} is replaced.
+test_command_one: "uv run pytest {path} -q"
+# Every tool command (python, test runner, scripts) goes through this prefix. "" for none.
+run_prefix: "uv run"
+# How dependencies are added (agents never use anything else).
+add_dependency: "uv add <package>"
+
+main_branch: main
+# Spec Kit feature folders: <specs_dir>/<NNN-feature>/ with spec.md, plan.md, tasks.md.
+specs_dir: specs
+constitution: .specify/memory/constitution.md
+
+# The only folder dev-tests may write to (a plugin hook enforces it). No trailing slash.
+tests_dir: tests
+# Source folder the implementation lives in (dev-tests may read it, never change it).
+src_dir: src
+# Agents never write to or delete anything here (data extracts, notebooks, local docs).
+protected_dirs: [data, notebooks, docs]
+
+max_parallel_agents: 3
+max_fix_rounds: 3
+
+# Project facts every agent should know (already-probed library behavior, conventions).
+# One line each; the agents read them before they start. Example:
+#   - "Never call add_or_update on an existing data source: it drops its assets."
+known_facts: []

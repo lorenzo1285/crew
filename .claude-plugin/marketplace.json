@@ -1,0 +1,14 @@
+{
+  "name": "lorenzo-plugins",
+  "description": "Personal Claude Code plugins.",
+  "owner": {
+    "name": "lorenzo1285"
+  },
+  "plugins": [
+    {
+      "name": "lead-dev-qa",
+      "source": "./",
+      "description": "Spec Kit task workflow with dev / dev-light / dev-tests / qa agents, a QA re-review loop, a commit gate and a session handoff."
+    }
+  ]
+}
