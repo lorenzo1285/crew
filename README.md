@@ -87,7 +87,8 @@ Key ideas:
    ("Start here" + a Done table) is updated in the same commit as each task, so a new session knows
    exactly where to continue.
 7. **Guards, not promises.** Plugin hooks block agents from `git commit/push/reset --hard/rebase/
-   merge/tag/branch -D` (with any git options in front) and block `dev-tests` from writing outside
+   merge/tag/branch -D` and from discarding uncommitted work (`git clean -f`, `git checkout .`,
+   `git restore .`), with any git options in front, and block `dev-tests` from writing outside
    the tests folder. The lead session is never blocked.
 
 ## Requirements
@@ -217,7 +218,8 @@ lead-dev-qa/
 │   └── qa.md                  # Opus, read-only, preloads code-review, project memory
 ├── hooks/hooks.json           # PreToolUse guards (apply to this plugin's agents only)
 ├── scripts/
-│   ├── guard-git-writes.sh    # agents: no commit/push/reset --hard/rebase/merge/tag/branch -D
+│   ├── guard-git-writes.sh    # agents: no commit/push/reset --hard/rebase/merge/tag/branch -D,
+│   │                          #   no git clean -f / checkout . / restore .
 │   └── guard-tests-only.sh    # dev-tests: writes only under tests_dir + agent-reports/
 └── skills/
     ├── workflow/SKILL.md      # the lead's rules (flow, routing, QA loop, commit gate, templates)
