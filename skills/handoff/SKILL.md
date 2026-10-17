@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: End-of-session handoff for the lead-dev-qa workflow — save and commit tracked work, bring progress.md up to date, update memory, remove leftover agent worktrees, push the feature branch and report. Use when the user ends a session ("save everything, commit, push and clear", "wrap up", "handoff").
+description: End-of-session handoff for the lead-dev-qa workflow — save and commit tracked work, bring progress.md up to date, update memory, remove leftover agent worktrees, push the feature branch, report, then continue in a fresh session (claude-handoff) or clear. Use when the user ends a session ("save everything, commit, push and clear", "wrap up", "handoff").
 ---
 
 # Session handoff
@@ -23,5 +23,17 @@ without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<ma
 5. **Push.** `git push origin <feature branch>` (never `<main_branch>` directly). Check that
    `git status -sb` no longer shows `ahead N`.
 6. **Report.** List the commits pushed, what stays local only, and the command for the next
-   session (`/speckit-implement <next task>`). Then ask the user to type `/clear`; you cannot clear
-   the conversation yourself.
+   session (`/speckit-implement <next task>`).
+7. **Continue or clear.** Ask the user which one they want (one question):
+   - **Continue in a fresh session** (needs the `claude-handoff` skill): invoke `claude-handoff`
+     with the focus "continue `<feature>` at `<next task>`". Its summary must point to
+     `<feature>/progress.md`, `tasks.md`, `.claude/workflow.yaml` and the last commit, and not repeat
+     what they contain. In its "suggested skills" section name `lead-dev-qa:workflow` and
+     `speckit-implement <next task>`. The new session starts in the background (`claude agents` to
+     open it), and like every lead session it asks the user before the next phase. Then ask the
+     user to `/clear` this one.
+   - **Just clear**: ask the user to type `/clear` (you cannot clear the conversation yourself); the
+     next session starts with the **Run** line of `progress.md`.
+
+   If `claude-handoff` is not installed, offer only "just clear" and mention
+   `npx skills add mattpocock/skills -g -s claude-handoff`.

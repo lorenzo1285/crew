@@ -32,7 +32,7 @@ Three skills:
 |---|---|
 | `/lead-dev-qa:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
 | `/lead-dev-qa:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
-| `/lead-dev-qa:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, `/clear` |
+| `/lead-dev-qa:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, then continue in a fresh background session (`claude-handoff`) or `/clear` |
 
 ## How it works
 
@@ -107,7 +107,7 @@ without asking.
 | R8 | `tdd` skill (dev, dev-tests) | `~/.claude/skills/tdd/SKILL.md` | `npx skills add mattpocock/skills -g -s tdd` |
 | R9 | `code-review` skill (qa) | in the skill list (built in) | `claude update` |
 | R10 | test runner works | run your `test_command` | project setup |
-| R11 | optional: `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs` |
+| R11 | optional: `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff` |
 | R12 | plugin enabled | `/plugin` | see below |
 
 ## Install on a new laptop
@@ -153,10 +153,10 @@ In the project folder:
 /speckit-tasks                             # tasks.md — tag tasks [light] / [tests] where it fits
 /speckit-implement <task or phase>         # the lead runs the workflow, e.g. "/speckit-implement T012"
 ...
-"save everything, commit, push and clear"  # the lead runs the handoff, then you type /clear
+"save everything, commit, push and clear"  # the lead runs the handoff: fresh session (claude-handoff) or /clear
 ```
 
-Next session: open `<feature>/progress.md`; its **Run** line is the command to start with.
+Next session: with `claude-handoff` it is already running in the background (`claude agents` to open it); otherwise open `<feature>/progress.md`, whose **Run** line is the command to start with.
 
 Typical prompts during a run:
 
@@ -248,7 +248,7 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
   - Hooks — <https://code.claude.com/docs/en/hooks>
   - Skills — <https://code.claude.com/docs/en/skills>
 - `npx skills` CLI — <https://github.com/vercel-labs/skills>
-- `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs` skills — <https://github.com/mattpocock/skills>
+- `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff` skills — <https://github.com/mattpocock/skills> (`claude-handoff`: <https://www.skills.sh/mattpocock/skills/claude-handoff>)
 - uv — <https://docs.astral.sh/uv/>
 - GitHub CLI — <https://cli.github.com/>
 

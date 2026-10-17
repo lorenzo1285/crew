@@ -23,7 +23,7 @@ filled checklist at the end.
 | R8 | **`tdd` skill** (preloaded by `dev` and `dev-tests`) | `~/.claude/skills/tdd/SKILL.md` or `.claude/skills/tdd/SKILL.md` exists | `npx skills add mattpocock/skills -g -s tdd` — without it the agents still run, but lose the test-quality guidance |
 | R9 | **`code-review` skill** (preloaded by `qa`) | it appears in the session's skill list (built into Claude Code) | update Claude Code (`claude update`) |
 | R10 | **test runner** works | run the `test_command` you will put in the config (step 2) once | fix the project's test setup first |
-| R11 | **optional skills**: `grilling`, `grill-with-docs` (spec interviews; needs `grilling` + `domain-modeling`), `domain-modeling`, `diagnosing-bugs` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs` |
+| R11 | **optional skills**: `grilling`, `grill-with-docs` (spec interviews; needs `grilling` + `domain-modeling`), `domain-modeling`, `diagnosing-bugs`, `claude-handoff` (handoff step 7: continue in a fresh background session) | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff` |
 | R12 | **plugin enabled** in this project | `/plugin` lists `lead-dev-qa` as enabled | `/plugin` → enable |
 
 R1–R10 and R12 must be ✅ before running `/speckit-implement`; R11 is optional. After installing a
