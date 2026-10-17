@@ -1,37 +1,106 @@
 # lead-dev-qa
 
 A Claude Code plugin for implementing a [Spec Kit](https://github.com/github/spec-kit) `tasks.md`
-with a team of subagents:
+with a small team of subagents, test-first, with an independent QA review on every task and nothing
+committed without your OK.
 
-- **lead** (your main session) routes each task, asks you before each phase, merges and commits;
-- **dev** (Opus) implements design-heavy tasks test-first;
-- **dev-light** (Sonnet) does mechanical `[light]` tasks from an example or mapping;
-- **dev-tests** (Sonnet) writes the failing tests for `[tests]` tasks and can only write under the
-  tests folder;
-- **qa** (Opus) reviews every agent task against the spec and the constitution and runs the suite.
+- [What it does](#what-it-does)
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Install on a new laptop](#install-on-a-new-laptop)
+- [Set up a project](#set-up-a-project)
+- [Daily use](#daily-use)
+- [Configuration](#configuration-claudeworkflowyaml)
+- [What's inside](#whats-inside)
+- [Customizing and updating](#customizing-and-updating)
+- [Troubleshooting](#troubleshooting)
+- [References](#references)
 
-Each agent works in its own git worktree from an explicit `Base:` commit. QA FAIL goes back to the
-same agent until PASS (capped). Nothing is committed without QA PASS and your OK. A session ends with
-a handoff (commit, progress.md, memory, clean worktrees, push).
+## What it does
 
-## What's inside
+| Role | Model | Job |
+|---|---|---|
+| **lead** | your main session | routes each task, asks you before each phase, answers agents' questions from the spec, merges, runs the suite, commits |
+| **dev** | Opus, high effort | implements design-heavy tasks test-first (TDD) |
+| **dev-light** | Sonnet | mechanical `[light]` tasks from an example or mapping (config files, docs, simple test rewrites) |
+| **dev-tests** | Sonnet | writes the failing tests for `[tests]` tasks; a hook lets it write only under the tests folder |
+| **qa** | Opus, medium effort | reviews every agent task: bugs, spec requirements, constitution, test quality, full suite; can't edit |
 
-| Path | What |
+Three skills:
+
+| Skill | When |
 |---|---|
-| `skills/workflow/` | the rules the lead follows (flow diagram, routing, QA loop, commit gate, templates) |
-| `skills/setup/` | requirements checklist + project setup (`.claude/workflow.yaml`, CLAUDE.md line, progress.md) |
-| `skills/handoff/` | end-of-session steps |
-| `agents/` | `dev`, `dev-light`, `dev-tests`, `qa` |
-| `hooks/hooks.json`, `scripts/` | guards: agents can't commit/push; `dev-tests` can't write outside the tests folder. The lead is never blocked. |
+| `/lead-dev-qa:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
+| `/lead-dev-qa:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
+| `/lead-dev-qa:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, `/clear` |
 
-## Requirements checklist
+## How it works
+
+```mermaid
+flowchart TD
+    A([Task from tasks.md]) --> B{Foundational, needs decisions<br/>in conversation, or trivial?}
+    B -- yes --> L[Lead does it itself<br/>trivial: only if you agree]
+    B -- no --> C[Lead proposes which agent<br/>gets which task]
+    C --> D{You approve?}
+    D -- no --> X([Stop / re-plan])
+    D -- yes --> W[Agent worktree from<br/>Base = lead's HEAD]
+    W --> R{Task tag}
+    R -- "[light]" --> DL[dev-light]
+    R -- "[tests]" --> DT[dev-tests]
+    R -- other --> DV[dev]
+    DL --> REP[Report on disk<br/>agent-reports/TASK-dev.md]
+    DT --> REP
+    DV --> REP
+    REP --> DN{Decisions needed?}
+    DN -- "spec answers it" --> REP
+    DN -- "spec is silent" --> U[Lead asks you, writes<br/>the answer into the spec]
+    U --> REP
+    DN -- none --> QA[qa review]
+    QA --> V{Verdict}
+    V -- "FAIL critical/major" --> FX[Same agent fixes the findings<br/>max 3 rounds, then you decide]
+    FX --> QA
+    V -- "PASS + minors" --> MF[Same agent fixes minors once,<br/>qa re-checks once]
+    MF --> G
+    V -- PASS --> G[Commit gate: lead merges,<br/>runs the suite, updates progress.md]
+    G --> OK{Your OK?}
+    OK -- yes --> CM[Lead commits, removes the worktree]
+    CM --> N([Next task])
+```
+
+Key ideas:
+
+1. **Ask first, commit last.** The lead tells you the routing before each phase and asks for your
+   OK before every commit. The QA fix loop in between runs without interrupting you.
+2. **One task, one worktree, explicit base.** Every agent request carries `Base: <commit>`; the
+   agent detaches there first (Claude Code may create worktrees from `origin/main`, not your branch).
+   QA checks the base and that the diff touches only the task's files.
+3. **Tests before code.** "Write failing tests" is its own `[tests]` task done by `dev-tests`, which
+   must show each test fails *for the right reason*. Behavior the spec doesn't state goes back to you
+   as "Decisions needed" instead of being silently pinned.
+4. **QA is independent.** `qa` didn't write the code, can't edit files, runs the whole suite itself,
+   and checks each requirement has a test that would fail without it. QA's recommendations are
+   applied as written; the lead never substitutes its own fix.
+5. **The spec decides first.** Before asking you anything, the lead looks in `spec.md`, `tasks.md`,
+   contracts, data model, research and the constitution. New answers are written back into the spec
+   so they're never asked twice.
+6. **Everything on disk.** Dev and QA reports live in `<feature>/agent-reports/`; `progress.md`
+   ("Start here" + a Done table) is updated in the same commit as each task, so a new session knows
+   exactly where to continue.
+7. **Guards, not promises.** Plugin hooks block agents from `git commit/push/reset --hard/rebase/
+   merge/tag/branch -D` (with any git options in front) and block `dev-tests` from writing outside
+   the tests folder. The lead session is never blocked.
+
+## Requirements
+
+`/lead-dev-qa:setup` checks all of these and tells you what's missing; it doesn't install anything
+without asking.
 
 | # | Requirement | Check | Install |
 |---|---|---|---|
 | R1 | git repo | `git rev-parse --git-dir` | `git init -b main` |
-| R2 | bash (hooks) | `bash --version` | Git for Windows on Windows |
-| R3 | uv | `uv --version` | https://docs.astral.sh/uv/getting-started/installation/ |
-| R4 | Node.js / npx | `npx --version` | Node.js LTS |
+| R2 | bash (hooks) | `bash --version` | Windows: [Git for Windows](https://git-scm.com/download/win) |
+| R3 | uv | `uv --version` | [uv install](https://docs.astral.sh/uv/getting-started/installation/) |
+| R4 | Node.js / npx | `npx --version` | [Node.js LTS](https://nodejs.org/) |
 | R5 | Spec Kit CLI | `specify --version` | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git` |
 | R6 | Spec Kit in the project | `.specify/` + `.claude/skills/speckit-implement/` | `specify init --here --integration claude` |
 | R7 | constitution | `.specify/memory/constitution.md` filled in | `/speckit-constitution` |
@@ -39,28 +108,150 @@ a handoff (commit, progress.md, memory, clean worktrees, push).
 | R9 | `code-review` skill (qa) | in the skill list (built in) | `claude update` |
 | R10 | test runner works | run your `test_command` | project setup |
 | R11 | optional: `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs` |
-| R12 | plugin enabled | `/plugin` | `/plugin` → enable |
+| R12 | plugin enabled | `/plugin` | see below |
 
-`/lead-dev-qa:setup` checks all of these for you and sets the project up.
+## Install on a new laptop
 
-## Install
+1. **Claude Code** — install and log in: see the
+   [Claude Code quickstart](https://code.claude.com/docs/en/quickstart). Check with `claude --version`.
+2. **GitHub access** (this repo is private) — install the [GitHub CLI](https://cli.github.com/) and run
+   `gh auth login`, or have git credentials for github.com that can read the repo.
+3. **Tools** — install R2–R5 from the table above (bash, uv, Node.js, Spec Kit CLI).
+4. **Skills** — `npx skills add mattpocock/skills -g -s tdd` (plus the optional ones from R11).
+5. **The plugin** — in Claude Code:
+   ```
+   /plugin marketplace add lorenzo1285/lead-dev-qa
+   /plugin install lead-dev-qa@lorenzo-plugins
+   ```
+   Choose the scope when asked: *user* (every project) or *project*. Restart Claude Code (or run
+   `/reload-plugins`) and check that `/lead-dev-qa:setup` appears.
 
-From a GitHub repo holding this folder (private is fine):
+Trying local changes without installing: `claude --plugin-dir /path/to/lead-dev-qa`.
+
+> Don't enable this plugin in a project that already has its own `dev` / `dev-light` / `dev-tests` /
+> `qa` agents in `.claude/agents/` — the names overlap and both sets of guards would fire.
+
+## Set up a project
+
+In the project folder:
+
+1. `/lead-dev-qa:setup` — goes through the checklist, then (asking first):
+   - writes `.claude/workflow.yaml` (proposes the test command from the project's language),
+   - appends the workflow line to `CLAUDE.md` (without it nothing starts the workflow),
+   - adds `.claude/worktrees/` to `.gitignore`,
+   - creates `progress.md` in the feature folder once one exists.
+2. If Spec Kit isn't in the project yet: `specify init --here --integration claude`, then
+   `/speckit-constitution`.
+3. Commit `.claude/workflow.yaml` and the `CLAUDE.md` change.
+
+## Daily use
 
 ```
-/plugin marketplace add <github-user>/lead-dev-qa
-/plugin install lead-dev-qa@lorenzo-plugins
+/speckit-specify <feature description>     # spec.md
+/speckit-clarify                           # optional: tighten the spec
+/speckit-plan                              # plan.md, research.md, data-model.md, contracts/
+/speckit-tasks                             # tasks.md — tag tasks [light] / [tests] where it fits
+/speckit-implement <task or phase>         # the lead runs the workflow, e.g. "/speckit-implement T012"
+...
+"save everything, commit, push and clear"  # the lead runs the handoff, then you type /clear
 ```
 
-From a local folder (for trying changes): `claude --plugin-dir <path-to>/lead-dev-qa`.
+Next session: open `<feature>/progress.md`; its **Run** line is the command to start with.
 
-## Use in a project
+Typical prompts during a run:
 
-1. `/lead-dev-qa:setup` — goes through the checklist, writes `.claude/workflow.yaml` (test command,
-   folders, limits), adds the workflow line to `CLAUDE.md`, creates `progress.md`.
-2. Spec Kit as usual: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks`. Tag tasks `[light]` or
-   `[tests]` where it fits (or let the lead propose the routing).
-3. `/speckit-implement <task or phase>` — the lead follows `lead-dev-qa:workflow`.
-4. "save everything, commit, push and clear" — the lead runs `lead-dev-qa:handoff`.
+- *"T012 is one copy command — do it yourself, no agent?"* → answer yes/no (rule 2, trivial tasks).
+- *"dev-tests lists 2 decisions the spec doesn't state: …"* → pick an option; it's written into the spec.
+- *"QA PASS, suite 120 passed — commit?"* → OK to commit.
 
-Models and effort are set in each agent's frontmatter (`agents/*.md`); edit them there.
+## Configuration (`.claude/workflow.yaml`)
+
+| Key | Meaning | Example |
+|---|---|---|
+| `test_command` | full suite (lead before every commit; agents before reporting) | `uv run pytest -q` · `npm test` · `go test ./...` |
+| `test_command_one` | one file or folder, `{path}` replaced | `uv run pytest {path} -q` |
+| `run_prefix` | every tool command goes through it (`""` = none) | `uv run` |
+| `add_dependency` | the only way agents add packages | `uv add <package>` |
+| `main_branch` | PR target; never pushed to directly | `main` |
+| `specs_dir` | Spec Kit feature folders | `specs` |
+| `constitution` | principles the agents apply and QA checks | `.specify/memory/constitution.md` |
+| `tests_dir` | the only folder `dev-tests` may write to (hook-enforced) | `tests` |
+| `src_dir` | source folder (dev-tests reads, never writes) | `src` |
+| `protected_dirs` | agents never write or delete there | `[data, notebooks, docs]` |
+| `max_parallel_agents` | agents at once | `3` |
+| `max_fix_rounds` | QA FAIL rounds before the lead stops and asks you | `3` |
+| `known_facts` | one-line facts every agent must respect (library quirks, conventions) | `- "Never call X on an existing Y"` |
+
+The template with comments is `skills/setup/templates/workflow.yaml`.
+
+## What's inside
+
+```
+lead-dev-qa/
+├── .claude-plugin/
+│   ├── plugin.json            # plugin manifest (name, version)
+│   └── marketplace.json       # lets this repo be added with /plugin marketplace add
+├── agents/
+│   ├── dev.md                 # Opus, worktree, preloads tdd
+│   ├── dev-light.md           # Sonnet, worktree
+│   ├── dev-tests.md           # Sonnet, worktree, preloads tdd
+│   └── qa.md                  # Opus, read-only, preloads code-review, project memory
+├── hooks/hooks.json           # PreToolUse guards (apply to this plugin's agents only)
+├── scripts/
+│   ├── guard-git-writes.sh    # agents: no commit/push/reset --hard/rebase/merge/tag/branch -D
+│   └── guard-tests-only.sh    # dev-tests: writes only under tests_dir + agent-reports/
+└── skills/
+    ├── workflow/SKILL.md      # the lead's rules (flow, routing, QA loop, commit gate, templates)
+    ├── setup/SKILL.md         # requirements checklist + project setup
+    ├── setup/templates/       # workflow.yaml, claude-md-snippet.md, progress.md
+    └── handoff/SKILL.md       # end-of-session steps
+```
+
+How the guards tell agents apart: Claude Code passes `agent_type` (e.g. `lead-dev-qa:dev-tests`) in
+every hook input fired inside a subagent; the main session has none, so the lead always passes.
+Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards live in
+`hooks/hooks.json`.
+
+## Customizing and updating
+
+- **Models / effort / turn limits**: edit the frontmatter of `agents/*.md` (`model: opus|sonnet|haiku`
+  or a full model ID, `effort`, `maxTurns`).
+- **Rules**: edit `skills/workflow/SKILL.md`. Project-specific facts belong in each project's
+  `.claude/workflow.yaml`, not in the plugin.
+- **Validate** after any change: `claude plugin validate .` and
+  `claude plugin validate .claude-plugin/plugin.json`.
+- **Release**: bump `version` in `.claude-plugin/plugin.json`, commit, push. On each laptop:
+  `/plugin marketplace update lorenzo-plugins`, then restart or `/reload-plugins`.
+- Keep `.gitattributes` (`eol=lf`): bash hook scripts with CRLF line endings fail on Windows.
+
+## Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| `/plugin marketplace add` says repository not found | private repo: run `gh auth login` (or set git credentials) on that machine |
+| `/lead-dev-qa:*` skills don't show | plugin not enabled for this scope: `/plugin` → enable; restart or `/reload-plugins` |
+| agent reports `BLOCKED: wrong base` | the request had no `Base:` line or the commit isn't in the worktree; the lead re-dispatches with its local HEAD |
+| hook error `bash: not found` | install Git for Windows (bash) and restart Claude Code |
+| `dev-tests` blocked writing a fixture | the fixture is outside `tests_dir`; move it under the tests folder or change `tests_dir` |
+| agents don't seem to know the `tdd` rules | `tdd` skill missing: `npx skills add mattpocock/skills -g -s tdd` |
+| leftover `.claude/worktrees/agent-*` | `git worktree remove --force <path>`, `git branch -D <branch>`, `git worktree prune` |
+
+## References
+
+- Spec Kit — <https://github.com/github/spec-kit>
+- Claude Code docs — <https://code.claude.com/docs/en/overview>
+  - Plugins (create) — <https://code.claude.com/docs/en/plugins/create>
+  - Plugin components (agents, hooks, skills) — <https://code.claude.com/docs/en/plugins/components>
+  - Plugin manifest reference — <https://code.claude.com/docs/en/plugins-reference>
+  - Plugin marketplaces — <https://code.claude.com/docs/en/plugins/marketplace-reference>
+  - Subagents — <https://code.claude.com/docs/en/sub-agents>
+  - Hooks — <https://code.claude.com/docs/en/hooks>
+  - Skills — <https://code.claude.com/docs/en/skills>
+- `npx skills` CLI — <https://github.com/vercel-labs/skills>
+- `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs` skills — <https://github.com/mattpocock/skills>
+- uv — <https://docs.astral.sh/uv/>
+- GitHub CLI — <https://cli.github.com/>
+
+## License
+
+MIT — see [LICENSE](LICENSE).
