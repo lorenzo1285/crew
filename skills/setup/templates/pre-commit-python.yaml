@@ -1,0 +1,22 @@
+# .pre-commit-config.yaml for a Python project (lead-dev-qa setup, optional step).
+# Fast checks only (~seconds). Tests are NOT run here: the lead runs the full suite at the
+# commit gate. Update the pinned versions with `pre-commit autoupdate`.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.1
+    hooks:
+      - id: ruff-format          # format Python
+      - id: ruff-check           # lint Python, safe fixes applied
+        args: [--fix]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml           # broken YAML config files
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--maxkb=500]      # data extracts copied into tests/ by mistake
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: trailing-whitespace
+      - id: end-of-file-fixer

@@ -109,6 +109,7 @@ without asking.
 | R10 | test runner works | run your `test_command` | project setup |
 | R11 | optional: `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff` |
 | R12 | plugin enabled | `/plugin` | see below |
+| R13 | optional: [pre-commit](https://pre-commit.com/) | `pre-commit --version` | `uv tool install pre-commit` |
 
 ## Install on a new laptop
 
@@ -139,10 +140,27 @@ In the project folder:
    - writes `.claude/workflow.yaml` (proposes the test command from the project's language),
    - appends the workflow line to `CLAUDE.md` (without it nothing starts the workflow),
    - adds `.claude/worktrees/` to `.gitignore`,
+   - optionally adds pre-commit checks (see below),
    - creates `progress.md` in the feature folder once one exists.
 2. If Spec Kit isn't in the project yet: `specify init --here --integration claude`, then
    `/speckit-constitution`.
 3. Commit `.claude/workflow.yaml` and the `CLAUDE.md` change.
+
+### Optional: pre-commit checks
+
+Fast checks on every `git commit` (seconds): `ruff format` + `ruff check` for Python, broken
+YAML/JSON/TOML, files over 500 KB, private keys, merge markers, whitespace. Example: a 200 MB data
+extract copied into `tests/fixtures/` by mistake is stopped at commit, where `.gitignore` would not
+stop it.
+
+- **No tests in the hook**: the lead already runs the full suite at the commit gate.
+- Uses the [pre-commit](https://pre-commit.com/) tool, not Husky: no Node needed, and existing
+  `.git/hooks/` keep working.
+- Dev agents run `precommit_command` on their changed files before reporting; `qa` runs it on the
+  diff (large file / private key / broken config = critical, formatting = minor); the lead never
+  commits with `--no-verify`.
+- In an existing codebase the first run may reformat many files: setup shows the count and makes it
+  a separate commit only if you agree.
 
 ## Daily use
 
@@ -178,6 +196,7 @@ Typical prompts during a run:
 | `tests_dir` | the only folder `dev-tests` may write to (hook-enforced) | `tests` |
 | `src_dir` | source folder (dev-tests reads, never writes) | `src` |
 | `protected_dirs` | agents never write or delete there | `[data, notebooks, docs]` |
+| `precommit_command` | fast checks on changed files, `{files}` replaced; `""` = none | `pre-commit run --files {files}` |
 | `max_parallel_agents` | agents at once | `3` |
 | `max_fix_rounds` | QA FAIL rounds before the lead stops and asks you | `3` |
 | `known_facts` | one-line facts every agent must respect (library quirks, conventions) | `- "Never call X on an existing Y"` |
@@ -203,7 +222,8 @@ lead-dev-qa/
 └── skills/
     ├── workflow/SKILL.md      # the lead's rules (flow, routing, QA loop, commit gate, templates)
     ├── setup/SKILL.md         # requirements checklist + project setup
-    ├── setup/templates/       # workflow.yaml, claude-md-snippet.md, progress.md
+    ├── setup/templates/       # workflow.yaml, claude-md-snippet.md, progress.md,
+    │                          # pre-commit-python.yaml, pre-commit-generic.yaml
     └── handoff/SKILL.md       # end-of-session steps
 ```
 

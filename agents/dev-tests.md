@@ -70,6 +70,9 @@ nothing else, and say in your report which finding each change addresses.
   a fixture error or a path problem. Fix your test until that is true.
 - Then run the whole suite (`test_command`): the only new failures may be your tests; everything
   that passed before must still pass.
+- **Pre-commit checks**: if `precommit_command` in the config is not empty, run it on the files
+  you changed (`{files}` = those paths) before reporting, fix what it reports in your test files (auto-fixers may
+  have changed files: check them), and put the result in your report. Never skip or disable a hook.
 - Apply every line of `known_facts` from the config. If you need to know how a library behaves,
   write a short probe script in a temp folder, run it, and put what you saw in the report.
 

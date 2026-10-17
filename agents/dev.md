@@ -61,6 +61,9 @@ nothing else, and say in your report which finding each change addresses.
 - Run tests with `test_command_one` while working; before reporting, run the whole suite with
   `test_command`.
 - Every tool command goes through `run_prefix`; dependencies only via `add_dependency`.
+- **Pre-commit checks**: if `precommit_command` in the config is not empty, run it on the files
+  you changed (`{files}` = those paths) before reporting, fix what it reports (auto-fixers may
+  have changed files: check them), and put the result in your report. Never skip or disable a hook.
 - Use the libraries' own APIs. If you believe a library cannot do something, verify it with a small
   probe script in a temp folder first and include the evidence in your report.
 - Apply every line of `known_facts` from the config.

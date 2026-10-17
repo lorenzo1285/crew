@@ -22,6 +22,12 @@ src_dir: src
 # Agents never write to or delete anything here (data extracts, notebooks, local docs).
 protected_dirs: [data, notebooks, docs]
 
+# Fast pre-commit checks on the changed files ({files} replaced), run by the dev agents before
+# reporting and by qa; the same checks run on the lead's `git commit` via the git hook.
+# "" = the project has no pre-commit checks.
+precommit_command: ""
+# e.g. precommit_command: "pre-commit run --files {files}"
+
 max_parallel_agents: 3
 max_fix_rounds: 3
 

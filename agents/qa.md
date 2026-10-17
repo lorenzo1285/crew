@@ -35,6 +35,9 @@ folder, and — on a re-review round — your previous QA report.
 1. **Tests**: in the given worktree run `test_command`. Record pass/fail counts and any failure
    output. A task with failing tests is FAIL (a `[tests]` task: its new tests must fail, for the
    reason the dev report states, and nothing else may break).
+   **Pre-commit**: if `precommit_command` is set, run it on the files in `git diff <Base> --name-only`.
+   A large file, a private key or a broken config file is **critical**; formatting/lint left
+   unfixed is **minor**.
 2. **Bugs**: review the change (`git diff <Base>`, inside the worktree) using the preloaded
    `code-review` skill.
 3. **Spec**: open `tasks.md` for the task, then every requirement it cites in `spec.md` (FR-xxx,

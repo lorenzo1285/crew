@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Check the requirements of the lead-dev-qa workflow in the current project and set it up — Spec Kit, git, bash, the tdd and code-review skills, the project's .claude/workflow.yaml, the CLAUDE.md pointer and progress.md. Use once per project, or when the workflow skill finds .claude/workflow.yaml missing.
+description: Check the requirements of the lead-dev-qa workflow in the current project and set it up — Spec Kit, git, bash, the tdd and code-review skills, the project's .claude/workflow.yaml, the CLAUDE.md pointer, progress.md and optional pre-commit checks. Use once per project, or when the workflow skill finds .claude/workflow.yaml missing.
 ---
 
 # Set up the lead-dev-qa workflow in a project
@@ -25,8 +25,9 @@ filled checklist at the end.
 | R10 | **test runner** works | run the `test_command` you will put in the config (step 2) once | fix the project's test setup first |
 | R11 | **optional skills**: `grilling`, `grill-with-docs` (spec interviews; needs `grilling` + `domain-modeling`), `domain-modeling`, `diagnosing-bugs`, `claude-handoff` (handoff step 7: continue in a fresh background session) | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff` |
 | R12 | **plugin enabled** in this project | `/plugin` lists `lead-dev-qa` as enabled | `/plugin` → enable |
+| R13 | **optional: pre-commit** (fast checks on every commit, step 6) | `pre-commit --version` | `uv tool install pre-commit` |
 
-R1–R10 and R12 must be ✅ before running `/speckit-implement`; R11 is optional. After installing a
+R1–R10 and R12 must be ✅ before running `/speckit-implement`; R11 and R13 are optional. After installing a
 skill, the user restarts Claude Code (or runs `/reload-plugins`) so it shows in the skill list.
 
 The templates named below are in `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`.
@@ -52,7 +53,31 @@ When a feature folder exists (`<specs_dir>/<NNN-name>/` with `tasks.md`) and has
 
 Make sure the agents' worktree folder is ignored: `.claude/worktrees/` in `.gitignore`.
 
-## 6. Report
+## 6. Pre-commit checks (optional — ask the user)
+
+Fast checks that run on every `git commit` (seconds): formatting/lint, broken YAML/JSON/TOML,
+files over 500 KB (e.g. a data extract copied into the tests folder), private keys, merge
+markers, whitespace. **No tests**: the lead already runs the full suite at the commit gate.
+Uses the [pre-commit](https://pre-commit.com/) tool, not Husky: it needs no Node and keeps the
+repo's existing `.git/hooks/` working (Husky's `core.hooksPath` would switch them off).
+
+Explain this to the user with one example ("a 200 MB CSV copied into `tests/fixtures/` is stopped
+at commit"), then ask whether to add it. If yes:
+
+1. If `.pre-commit-config.yaml` already exists, keep it; only set `precommit_command` (point 5).
+2. Otherwise copy `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/pre-commit-python.yaml` (Python
+   project) or `pre-commit-generic.yaml` (anything else; offer to add the language's formatter
+   hook) to `.pre-commit-config.yaml`.
+3. `pre-commit install` (writes `.git/hooks/pre-commit`; tell the user if a pre-commit hook was
+   already there, since it is replaced).
+4. `pre-commit run --all-files` once and show the result.
+   - **New project / few files**: commit the fixes with the setup files.
+   - **Existing codebase**: the first run can reformat many files. Do not mix that into a task:
+     show the count (`git diff --stat`) and ask; on yes it is its own commit
+     ("Format codebase with pre-commit"), on no remove the formatter hooks and keep the rest.
+5. Set `precommit_command: "pre-commit run --files {files}"` in `.claude/workflow.yaml`.
+
+## 7. Report
 
 Show the checklist with ✅ / ❌, the files created or changed, and what the user still has to do.
 The first command afterwards is `/speckit-implement <first task>`.

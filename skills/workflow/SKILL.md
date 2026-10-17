@@ -24,6 +24,7 @@ of this plugin (or ask the user to). It names, among other things:
 | `constitution` | project principles the agents must apply | `.specify/memory/constitution.md` |
 | `tests_dir` | the only folder `dev-tests` may write to (a hook enforces it) | `tests` |
 | `protected_dirs` | agents never write or delete there | `[data, notebooks, docs]` |
+| `precommit_command` | fast checks on changed files (`{files}`); `""` = none | `pre-commit run --files {files}` |
 | `max_parallel_agents` | agents running at once | `3` |
 | `max_fix_rounds` | QA FAIL rounds before you stop and ask the user | `3` |
 
@@ -138,6 +139,10 @@ flowchart TD
    trust an agent's "tests pass"), save the QA report to `<feature>/agent-reports/<TASK_ID>-qa.md`,
    mark the task `[X]` in `tasks.md`, update `<feature>/progress.md`, and get the user's OK.
    Agents never commit (a plugin hook blocks it).
+   - **Pre-commit hook** (when the project has one): it runs on your `git commit`. If it fails, read
+     why; if an auto-fixer changed files, check the change, re-stage and commit again. A real
+     finding (a large file, a private key, broken YAML) goes back to the agent like a QA finding.
+     Never `--no-verify`.
    - **progress.md goes in the same commit**, so it never lags behind the code:
      "Start here" → **Run** (`/speckit-implement <next task>`), **Suite now** (your own test count),
      **Next** (the remaining order), **In flight**, short notes on the user's decisions made during

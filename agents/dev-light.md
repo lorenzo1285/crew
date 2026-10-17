@@ -49,6 +49,9 @@ If the request includes a QA report (previous FAIL), fix exactly its findings an
   your report with its justification.
 - Copy the pattern of the example exactly; do not invent new structure, keys or helpers.
 - Run `test_command_one` while working and `test_command` before reporting.
+- **Pre-commit checks**: if `precommit_command` in the config is not empty, run it on the files
+  you changed (`{files}` = those paths) before reporting, fix what it reports (auto-fixers may
+  have changed files: check them), and put the result in your report. Never skip or disable a hook.
 - Every tool command goes through `run_prefix`; dependencies only via `add_dependency`.
 - No hardcoded values that belong in config files.
 - Apply every line of `known_facts` from the config.

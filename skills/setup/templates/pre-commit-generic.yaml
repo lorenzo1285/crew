@@ -1,0 +1,18 @@
+# .pre-commit-config.yaml for any language (lead-dev-qa setup, optional step).
+# Language-independent fast checks. Add the project's formatter/linter hook if it has one
+# (e.g. https://github.com/pre-commit/mirrors-prettier for JS/TS, golangci-lint for Go).
+# Tests are NOT run here: the lead runs the full suite at the commit gate.
+# Update the pinned versions with `pre-commit autoupdate`.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
