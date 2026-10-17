@@ -9,6 +9,7 @@ committed without your OK.
 - [Requirements](#requirements)
 - [Install on a new laptop](#install-on-a-new-laptop)
 - [Set up a project](#set-up-a-project)
+- [From GitHub issues to Spec Kit](#from-github-issues-to-spec-kit-optional)
 - [Daily use](#daily-use)
 - [Configuration](#configuration-claudeworkflowyaml)
 - [What's inside](#whats-inside)
@@ -26,12 +27,13 @@ committed without your OK.
 | **dev-tests** | Sonnet | writes the failing tests for `[tests]` tasks; a hook lets it write only under the tests folder |
 | **qa** | Opus, medium effort | reviews every agent task: bugs, spec requirements, constitution, test quality, full suite; can't edit |
 
-Three skills:
+Four skills:
 
 | Skill | When |
 |---|---|
 | `/lead-dev-qa:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
 | `/lead-dev-qa:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
+| `/lead-dev-qa:intake #N` | turn an issue that `/triage` marked ready into Spec Kit work (tasks or a new spec) |
 | `/lead-dev-qa:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, then you continue in a fresh background session (`/claude-handoff …`, line written out by the lead) or `/clear` |
 
 ## How it works
@@ -108,7 +110,7 @@ without asking.
 | R8 | `tdd` skill (dev, dev-tests) | `~/.claude/skills/tdd/SKILL.md` | `npx skills add mattpocock/skills -g -s tdd` |
 | R9 | `code-review` skill (qa) | in the skill list (built in) | `claude update` |
 | R10 | test runner works | run your `test_command` | project setup |
-| R11 | optional: `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff` |
+| R11 | optional: `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff`, `triage`, `setup-matt-pocock-skills` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff -s triage -s setup-matt-pocock-skills` |
 | R12 | plugin enabled | `/plugin` | see below |
 | R13 | optional: [pre-commit](https://pre-commit.com/) | `pre-commit --version` | `uv tool install pre-commit` |
 
@@ -162,6 +164,27 @@ stop it.
   commits with `--no-verify`.
 - In an existing codebase the first run may reformat many files: setup shows the count and makes it
   a separate commit only if you agree.
+
+## From GitHub issues to Spec Kit (optional)
+
+For projects where other people open issues. Needs the `triage` and `setup-matt-pocock-skills`
+skills (R11) and one `/setup-matt-pocock-skills` run (labels + `docs/agents/`).
+
+```
+GitHub issue #17
+  └─ /triage                    you + Claude classify it, reproduce it, write an agent brief
+       │                        → needs-info / wontfix stop here; ready-for-agent / -human go on
+  └─ /lead-dev-qa:intake #17    checks it isn't planned already, proposes the route:
+       ├─ A. bug in an existing feature → 2 tasks in its tasks.md:
+       │       [tests] regression test (fails with #17's symptom) + fix (dev uses diagnosing-bugs)
+       └─ B. enhancement / larger bug → /speckit-specify from the brief → plan → tasks
+  └─ /speckit-implement T0xx    the normal dev → QA → commit gate
+  └─ commit "Fixes #17"         GitHub closes the issue when it reaches the default branch
+```
+
+`/triage` decides **what** to do with an issue; `diagnosing-bugs` finds **why** a bug happens;
+`intake` decides **where** in Spec Kit the work goes. Labels and issue comments are only changed
+after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speckit-taskstoissues`.
 
 ## Daily use
 
@@ -223,6 +246,7 @@ lead-dev-qa/
 │   └── guard-tests-only.sh    # dev-tests: writes only under tests_dir + agent-reports/
 └── skills/
     ├── workflow/SKILL.md      # the lead's rules (flow, routing, QA loop, commit gate, templates)
+    ├── intake/SKILL.md        # triaged GitHub issue → tasks or /speckit-specify
     ├── setup/SKILL.md         # requirements checklist + project setup
     ├── setup/templates/       # workflow.yaml, claude-md-snippet.md, progress.md,
     │                          # pre-commit-python.yaml, pre-commit-generic.yaml
@@ -270,7 +294,7 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
   - Hooks — <https://code.claude.com/docs/en/hooks>
   - Skills — <https://code.claude.com/docs/en/skills>
 - `npx skills` CLI — <https://github.com/vercel-labs/skills>
-- `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff` skills — <https://github.com/mattpocock/skills> (`claude-handoff`: <https://www.skills.sh/mattpocock/skills/claude-handoff>)
+- `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff`, `triage`, `setup-matt-pocock-skills` skills — <https://github.com/mattpocock/skills> (`triage`: <https://www.skills.sh/mattpocock/skills/triage>) (`claude-handoff`: <https://www.skills.sh/mattpocock/skills/claude-handoff>)
 - uv — <https://docs.astral.sh/uv/>
 - GitHub CLI — <https://cli.github.com/>
 

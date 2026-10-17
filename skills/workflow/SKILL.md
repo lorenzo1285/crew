@@ -32,6 +32,15 @@ Below, `<feature>` is the active feature folder (`<specs_dir>/<NNN-name>/`, the 
 active plan in `CLAUDE.md` points to), and `<test_command>` and the other placeholders are the
 config values.
 
+## Where tasks come from
+
+- **Spec Kit**: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` writes `<feature>/tasks.md`.
+- **GitHub issues** (projects that receive them): the user runs `/triage` (mattpocock/skills) to
+  classify the issue and write an agent brief, then `/lead-dev-qa:intake #N` turns it into Spec Kit
+  work: a bug in an existing feature → a `[tests]` regression-test task + a fix task in that
+  feature's `tasks.md`; an enhancement → `/speckit-specify` from the brief. From there it is an
+  ordinary task. A task that names an issue keeps `#N` in its request, report and commit.
+
 ## Flow
 
 ```mermaid
@@ -149,7 +158,8 @@ flowchart TD
      the task; "Done" → one row per task (what changed, agent → QA rounds, files, `this commit`;
      earlier `this commit` rows get their hash); **Last updated** date. Lead-only tasks too.
      Template: `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/progress.md`.
-   - Commit message: `<TASK_ID>: <what changed>` plus a short body (files, suite count).
+   - Commit message: `<TASK_ID>: <what changed>` plus a short body (files, suite count). A task
+     that resolves a GitHub issue adds `Fixes #N` to the body (`(#N)` for partial steps).
 
 8. **Reports live on disk.** `<feature>/agent-reports/<TASK_ID>-dev.md` (written by the dev
    agent), `<TASK_ID>-qa.md` (saved by you, since `qa` cannot write). Later agents read these
@@ -194,6 +204,7 @@ Example / mapping to follow: <path or table>   (required for dev-light)
 Tests: <test file path(s)>; must fail before the change, pass after
        (dev-tests: must fail today for the right reason; name the existing tests to copy)
 Out of scope: <anything nearby it must not touch>
+[Issue: #N — agent brief in the issue; bug fixes follow the diagnosing-bugs skill]
 [Re-work round: previous QA report at <feature>/agent-reports/<TASK_ID>-qa[-rN].md — fix only its findings]
 ```
 

@@ -58,6 +58,9 @@ nothing else, and say in your report which finding each change addresses.
 - The seams under test are the public functions the request and the spec/contract name. You cannot
   ask the user, so ignore the skill's "confirm the seams with the user" step; if the right seam is
   unclear, say so in your report.
+- **Bug-fix tasks** (the request names an issue or says "fix"): if the `diagnosing-bugs` skill is
+  available, follow it — a red feedback loop with the issue's exact symptom first, minimise, ranked
+  hypotheses, then the fix; put the confirmed cause in your report. Remove every debug log you added.
 - Run tests with `test_command_one` while working; before reporting, run the whole suite with
   `test_command`.
 - Every tool command goes through `run_prefix`; dependencies only via `add_dependency`.
