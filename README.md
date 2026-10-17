@@ -32,7 +32,7 @@ Three skills:
 |---|---|
 | `/lead-dev-qa:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
 | `/lead-dev-qa:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
-| `/lead-dev-qa:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, then continue in a fresh background session (`claude-handoff`) or `/clear` |
+| `/lead-dev-qa:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, then you continue in a fresh background session (`/claude-handoff …`, line written out by the lead) or `/clear` |
 
 ## How it works
 

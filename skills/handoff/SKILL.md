@@ -25,13 +25,13 @@ without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<ma
 6. **Report.** List the commits pushed, what stays local only, and the command for the next
    session (`/speckit-implement <next task>`).
 7. **Continue or clear.** Ask the user which one they want (one question):
-   - **Continue in a fresh session** (needs the `claude-handoff` skill): invoke `claude-handoff`
-     with the focus "continue `<feature>` at `<next task>`". Its summary must point to
-     `<feature>/progress.md`, `tasks.md`, `.claude/workflow.yaml` and the last commit, and not repeat
-     what they contain. In its "suggested skills" section name `lead-dev-qa:workflow` and
-     `speckit-implement <next task>`. The new session starts in the background (`claude agents` to
-     open it), and like every lead session it asks the user before the next phase. Then ask the
-     user to `/clear` this one.
+   - **Continue in a fresh session** (needs the `claude-handoff` skill). That skill sets
+     `disable-model-invocation`, so you cannot run it: write the line out for the user to type, e.g.
+     `/claude-handoff continue <feature> at <next task>: read progress.md Start here, tasks.md and
+     .claude/workflow.yaml; suggested skills: lead-dev-qa:workflow, speckit-implement <next task>`.
+     The skill writes a summary that points to those files (not repeating them) and starts a
+     background session (`claude agents` to open it), which asks the user before the next phase like
+     every lead session. Then the user `/clear`s this one.
    - **Just clear**: ask the user to type `/clear` (you cannot clear the conversation yourself); the
      next session starts with the **Run** line of `progress.md`.
 
