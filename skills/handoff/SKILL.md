@@ -20,11 +20,17 @@ without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<ma
 4. **Clean.** `git worktree list` must show only the main tree: remove any agent worktree and its
    branch (`git worktree remove --force <path>`, `git branch -D <branch>`), then `git worktree prune`.
    `git status` is clean.
-5. **Push.** `git push origin <feature branch>` (never `<main_branch>` directly). Check that
+5. **Graphify.** If the project has a `graphify-out/` knowledge graph (its `CLAUDE.md` says so),
+   run `graphify update .` against the final commit before pushing. Each commit gate in `workflow`
+   rule 7 already ran it per task; this catches anything committed outside that gate (e.g. a
+   lead-only task, or step 2's `progress.md` commit). The next session is required to read
+   `graphify-out/GRAPH_REPORT.md` before it searches any source file, so it must describe the code
+   as it stands at handoff, not as of the last task. A project with no `graphify-out/` skips this.
+6. **Push.** `git push origin <feature branch>` (never `<main_branch>` directly). Check that
    `git status -sb` no longer shows `ahead N`.
-6. **Report.** List the commits pushed, what stays local only, and the command for the next
+7. **Report.** List the commits pushed, what stays local only, and the command for the next
    session (`/speckit-implement <next task>`).
-7. **Continue or clear.** Ask the user which one they want (one question):
+8. **Continue or clear.** Ask the user which one they want (one question):
    - **Continue in a fresh session** (needs the `claude-handoff` skill). That skill sets
      `disable-model-invocation`, so you cannot run it: write the line out for the user to type, e.g.
      `/claude-handoff continue <feature> at <next task>: read progress.md Start here, tasks.md and

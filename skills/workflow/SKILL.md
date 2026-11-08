@@ -160,6 +160,10 @@ flowchart TD
      Template: `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/progress.md`.
    - Commit message: `<TASK_ID>: <what changed>` plus a short body (files, suite count). A task
      that resolves a GitHub issue adds `Fixes #N` to the body (`(#N)` for partial steps).
+   - **Graphify.** If the project has a `graphify-out/` knowledge graph (its `CLAUDE.md` says so),
+     run `graphify update .` after merging the worktree's changes and before you commit —
+     AST-only, no API cost — so the graph matches the code `qa` just reviewed, not last task's.
+     A project with no `graphify-out/` skips this.
 
 8. **Reports live on disk.** `<feature>/agent-reports/<TASK_ID>-dev.md` (written by the dev
    agent), `<TASK_ID>-qa.md` (saved by you, since `qa` cannot write). Later agents read these
