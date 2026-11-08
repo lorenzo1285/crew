@@ -108,7 +108,7 @@ without asking.
 | R6 | Spec Kit in the project | `.specify/` + `.claude/skills/speckit-implement/` | `specify init --here --integration claude` |
 | R7 | constitution | `.specify/memory/constitution.md` filled in | `/speckit-constitution` |
 | R8 | `tdd` skill (dev, dev-tests) | `~/.claude/skills/tdd/SKILL.md` | `npx skills add mattpocock/skills -g -s tdd` |
-| R9 | `code-review` skill (qa) | in the skill list (built in) | `claude update` |
+| R9 | `code-review` skill (qa, mattpocock's Standards+Spec version) | `~/.claude/skills/code-review/SKILL.md` | `npx skills add mattpocock/skills -g -s code-review` |
 | R10 | test runner works | run your `test_command` | project setup |
 | R11 | optional: `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff`, `triage`, `setup-matt-pocock-skills` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff -s triage -s setup-matt-pocock-skills` |
 | R12 | plugin enabled | `/plugin` | see below |
@@ -121,7 +121,7 @@ without asking.
 2. **GitHub access** (this repo is private) — install the [GitHub CLI](https://cli.github.com/) and run
    `gh auth login`, or have git credentials for github.com that can read the repo.
 3. **Tools** — install R2–R5 from the table above (bash, uv, Node.js, Spec Kit CLI).
-4. **Skills** — `npx skills add mattpocock/skills -g -s tdd` (plus the optional ones from R11).
+4. **Skills** — `npx skills add mattpocock/skills -g -s tdd -s code-review` (plus the optional ones from R11).
 5. **The plugin** — in Claude Code:
    ```
    /plugin marketplace add lorenzo1285/lead-dev-qa

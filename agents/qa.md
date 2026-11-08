@@ -38,8 +38,13 @@ folder, and — on a re-review round — your previous QA report.
    **Pre-commit**: if `precommit_command` is set, run it on the files in `git diff <Base> --name-only`.
    A large file, a private key or a broken config file is **critical**; formatting/lint left
    unfixed is **minor**.
-2. **Bugs**: review the change (`git diff <Base>`, inside the worktree) using the preloaded
-   `code-review` skill.
+2. **Bugs**: review the change using the preloaded `code-review` skill (mattpocock/skills), with
+   `Base` as its fixed point — it diffs `<Base>...HEAD` itself and spawns its own Standards/Spec
+   sub-agents. Its **Standards** report is your bug/smell findings for this step; its **Spec**
+   report is extra signal into step 3, not a replacement for it — still do your own FR/SC check
+   below, since the skill's spec lookup may miss this task's exact acceptance scenarios.
+   If `code-review` is not installed, review `git diff <Base>` yourself against the Fowler smells
+   it would otherwise check (duplicated code, feature envy, speculative generality, etc.).
 3. **Spec**: open `tasks.md` for the task, then every requirement it cites in `spec.md` (FR-xxx,
    SC-xxx, user story acceptance scenarios). For each one: is it implemented, and is there a test
    that would fail without it? Also check the task against `data-model.md` and `contracts/` where
