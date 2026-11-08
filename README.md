@@ -189,6 +189,9 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 ## Daily use
 
 ```
+/egm-brainstorm <idea>                     # optional, design-heavy features only: concepts_brief.md
+/egm-draft                                 # design_draft.md
+/egm-review design_draft.md                # fresh-eyes review; feed the approved draft to /speckit-specify
 /speckit-specify <feature description>     # spec.md
 /speckit-clarify                           # optional: tighten the spec
 /speckit-plan                              # plan.md, research.md, data-model.md, contracts/
