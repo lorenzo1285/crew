@@ -39,8 +39,9 @@ config values.
     approaches, unclear requirements, or a shape worth stress-testing before it's a spec): the
     user can run EGM (google/elephant-goldfish-model, a separate plugin) —
     `/egm-brainstorm` → `/egm-draft` → `/egm-review` — producing a reviewed `design_draft.md`.
-    That draft becomes the input to `/speckit-specify`. Skip this for small or well-understood
-    features; it is not a required step.
+    That draft is the input to `/speckit-specify`, same as any other feature description; EGM
+    has no task-breakdown step of its own — `/speckit-plan` → `/speckit-tasks` still writes
+    `tasks.md` afterward. Skip EGM for small or well-understood features; it is not required.
 - **GitHub issues** (projects that receive them): the user runs `/triage` (mattpocock/skills) to
   classify the issue and write an agent brief, then `/lead-dev-qa:intake #N` turns it into Spec Kit
   work: a bug in an existing feature → a `[tests]` regression-test task + a fix task in that
@@ -51,7 +52,11 @@ config values.
 
 ```mermaid
 flowchart TD
-    A([Task from tasks.md]) --> B{Foundational, needs decisions<br/>in conversation, or trivial?}
+    EG{Design-heavy feature?} -- yes --> EG1["/egm-brainstorm → /egm-draft →<br/>/egm-review (EGM, separate plugin)<br/>— design_draft.md"]
+    EG -- no --> SK
+    EG1 --> SK["/speckit-specify → /speckit-plan →<br/>/speckit-tasks — tasks.md"]
+    SK --> A([Task from tasks.md])
+    A --> B{Foundational, needs decisions<br/>in conversation, or trivial?}
     B -- yes --> L[Lead does it in the main session<br/>trivial: only after the user agrees — rule 2]
     B -- no --> C[Lead tells the user which agent<br/>gets which task — rule 1]
     C --> D{User approves?}
@@ -83,7 +88,7 @@ flowchart TD
     V -- "PASS with minors" --> MF[Same agent fixes the minors<br/>without asking — one pass]
     MF --> QM[qa re-reviews the fix once]
     QM --> G
-    V -- "PASS, no findings" --> G[Commit gate — rule 7:<br/>merge worktree changes,<br/>lead runs the test command,<br/>save TASK-qa.md, update progress.md]
+    V -- "PASS, no findings" --> G[Commit gate — rule 7:<br/>merge worktree changes,<br/>lead runs the test command,<br/>graphify update . if present,<br/>save TASK-qa.md, update progress.md]
     L --> G2
     G --> G2{User OK?}
     G2 -- yes --> CM[Lead commits — agents never commit]
