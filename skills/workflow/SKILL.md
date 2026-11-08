@@ -206,6 +206,17 @@ flowchart TD
 11. **Session handoff.** When the user ends a session ("save everything, commit, push and
     clear"), run the `handoff` skill of this plugin. The request itself is the OK to commit and push.
 
+12. **`qa`'s out-of-scope findings are the lead's to triage, not the dev agent's to fix.** `qa`
+    reports these separately (its check 8), tagged `out-of-scope`, never folded into the task's
+    PASS/FAIL. Bring each one to the user with a concrete trace (not just prose — see the
+    surface-adjacent-bugs pattern) and let them choose: fix it in-scope now (as its own task, or
+    folded into this one if the user says so), file it separately, or ignore it. Do not send it to
+    the dev agent on your own judgment.
+    - **If "file it" and the project tracks GitHub issues**: suggest the user open an issue and run
+      `/triage` on it (mattpocock/skills). The lead never files the issue or runs `/triage` itself —
+      both are the user's action (`triage` is `disable-model-invocation: true`; no model can call
+      it). A triaged issue re-enters this workflow normally via `/lead-dev-qa:intake #N`.
+
 ## Request template — dev / dev-light / dev-tests
 
 ```

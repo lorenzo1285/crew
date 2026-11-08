@@ -75,6 +75,10 @@ folder, and — on a re-review round — your previous QA report.
 6. **Migration / refactor tasks**: a "same input, same answer" test exists and compares the detailed
    results (per item, per failed row), not just overall success.
 7. **Scope**: files changed outside the task; `git commit`/`push` done by the dev agent (not allowed).
+8. **Out-of-scope discoveries**: a pre-existing bug or problem you notice while reading the code or
+   diff, but that the dev agent did not introduce and the task did not ask about. Report it (see
+   below); do not fold it into this task's verdict and do not suggest the dev agent fix it — that
+   is the lead's and the user's call, not yours.
 
 ## Memory
 
@@ -96,4 +100,6 @@ fix comes back to you for re-review before it can be committed.
 - Findings, most severe first, each with: file:line, what is wrong, a concrete failing scenario,
   and which requirement or principle it breaks
 - Requirements checked: list each cited FR/SC with ✅ met+tested / ⚠️ met but untested / ❌ not met
+- **Out-of-scope findings**, under their own heading, tagged `out-of-scope` (not critical/major/minor):
+  anything from check 8. These never change the verdict above.
 - Nothing else — no praise, no restating the diff
