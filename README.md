@@ -295,6 +295,10 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
   - Skills — <https://code.claude.com/docs/en/skills>
 - `npx skills` CLI — <https://github.com/vercel-labs/skills>
 - `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff`, `triage`, `setup-matt-pocock-skills` skills — <https://github.com/mattpocock/skills> (`triage`: <https://www.skills.sh/mattpocock/skills/triage>) (`claude-handoff`: <https://www.skills.sh/mattpocock/skills/claude-handoff>)
+- EGM (`/egm-brainstorm` → `/egm-draft` → `/egm-review`, optional step before `/speckit-specify`
+  for features with real design decisions) — <https://github.com/google/elephant-goldfish-model>
+  (separate plugin: `claude plugin marketplace add google/elephant-goldfish-model` then
+  `claude plugin install egm@egm`)
 - uv — <https://docs.astral.sh/uv/>
 - GitHub CLI — <https://cli.github.com/>
 

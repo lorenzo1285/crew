@@ -1,7 +1,7 @@
 {
   "name": "lead-dev-qa",
   "displayName": "Lead / Dev / QA workflow",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Spec Kit task workflow: the lead session routes each tasks.md task to dev, dev-light or dev-tests agents in git worktrees, qa reviews every task, the lead commits after QA PASS and the user's OK, and sessions end with a handoff.",
   "author": {
     "name": "lorenzo1285"

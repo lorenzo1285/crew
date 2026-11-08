@@ -35,6 +35,12 @@ config values.
 ## Where tasks come from
 
 - **Spec Kit**: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` writes `<feature>/tasks.md`.
+  - **Before `/speckit-specify`, for a feature with real design decisions** (several viable
+    approaches, unclear requirements, or a shape worth stress-testing before it's a spec): the
+    user can run EGM (google/elephant-goldfish-model, a separate plugin) —
+    `/egm-brainstorm` → `/egm-draft` → `/egm-review` — producing a reviewed `design_draft.md`.
+    That draft becomes the input to `/speckit-specify`. Skip this for small or well-understood
+    features; it is not a required step.
 - **GitHub issues** (projects that receive them): the user runs `/triage` (mattpocock/skills) to
   classify the issue and write an agent brief, then `/lead-dev-qa:intake #N` turns it into Spec Kit
   work: a bug in an existing feature → a `[tests]` regression-test task + a fix task in that
