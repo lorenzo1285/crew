@@ -29,12 +29,13 @@ without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<ma
 6. **Push.** `git push origin <feature branch>` (never `<main_branch>` directly). Check that
    `git status -sb` no longer shows `ahead N`.
 7. **Report.** List the commits pushed, what stays local only, and the command for the next
-   session (`/speckit-implement <next task>`).
+   session: `/lead-dev-qa:retake` (reads `progress.md`, the graph, specs and constitution and
+   proposes the next task), then `/speckit-implement <next task>`.
 8. **Continue or clear.** Ask the user which one they want (one question):
    - **Continue in a fresh session** (needs the `claude-handoff` skill). That skill sets
      `disable-model-invocation`, so you cannot run it: write the line out for the user to type, e.g.
      `/claude-handoff continue <feature> at <next task>: read progress.md Start here, tasks.md and
-     .claude/workflow.yaml; suggested skills: lead-dev-qa:workflow, speckit-implement <next task>`.
+     .claude/workflow.yaml; suggested skills: lead-dev-qa:retake, lead-dev-qa:workflow, speckit-implement <next task>`.
      The skill writes a summary that points to those files (not repeating them) and starts a
      background session (`claude agents` to open it), which asks the user before the next phase like
      every lead session. Then the user `/clear`s this one.

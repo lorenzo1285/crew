@@ -34,6 +34,7 @@ Four skills:
 | `/lead-dev-qa:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
 | `/lead-dev-qa:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
 | `/lead-dev-qa:intake #N` | turn an issue that `/triage` marked ready into Spec Kit work (tasks or a new spec) |
+| `/lead-dev-qa:retake` | start of a session or after a break: reads `progress.md`, the graphify report, the workflow rules, the constitution and the feature's specs, checks what is in flight, then lists the pending tasks and proposes the next one (read-only, dispatches nothing) |
 | `/lead-dev-qa:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, then you continue in a fresh background session (`/claude-handoff …`, line written out by the lead) or `/clear` |
 
 ## How it works
@@ -253,6 +254,7 @@ lead-dev-qa/
     ├── setup/SKILL.md         # requirements checklist + project setup
     ├── setup/templates/       # workflow.yaml, claude-md-snippet.md, progress.md,
     │                          # pre-commit-python.yaml, pre-commit-generic.yaml
+    ├── retake/SKILL.md        # start-of-session orientation (read-only)
     └── handoff/SKILL.md       # end-of-session steps
 ```
 

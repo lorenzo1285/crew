@@ -217,6 +217,12 @@ flowchart TD
       both are the user's action (`triage` is `disable-model-invocation: true`; no model can call
       it). A triaged issue re-enters this workflow normally via `/lead-dev-qa:intake #N`.
 
+13. **Session start: retake.** When the user opens a session or resumes after a break ("retake",
+    "where were we", "continue"), run the `retake` skill first: it reads `progress.md`, the graphify
+    report, these rules, the constitution and the feature's specs, checks what is in flight, and lists
+    the pending tasks with a proposed next one. It is read-only; the rule 1 ask still comes before any
+    agent is launched. It is the counterpart of rule 11 (`handoff` ends a session, `retake` starts one).
+
 ## Request template — dev / dev-light / dev-tests
 
 ```
