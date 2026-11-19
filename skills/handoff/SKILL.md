@@ -29,6 +29,9 @@ without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<ma
    lead-only task, or step 2's `progress.md` commit). The next session is required to read
    `graphify-out/GRAPH_REPORT.md` before it searches any source file, so it must describe the code
    as it stands at handoff, not as of the last task. A project with no `graphify-out/` skips this.
+   **EGM drift.** If the config has `egm: drift_report: handoff`, write out
+   `/egm:egm-drift-report <feature>/` for the user to type before pushing, and record it on the
+   **EGM** line of `progress.md`.
 6. **Push.** `git push origin <feature branch>` (never `<main_branch>` directly). Check that
    `git status -sb` no longer shows `ahead N`.
 7. **Report.** List the commits pushed, what stays local only, and the command for the next

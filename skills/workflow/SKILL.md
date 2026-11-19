@@ -38,13 +38,10 @@ config values.
 ## Where tasks come from
 
 - **Spec Kit**: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` writes `<feature>/tasks.md`.
-  - **Before `/speckit-specify`, for a feature with real design decisions** (several viable
-    approaches, unclear requirements, or a shape worth stress-testing before it's a spec): the
-    user can run EGM (google/elephant-goldfish-model, a separate plugin) —
-    `/egm-brainstorm` → `/egm-draft` → `/egm-review` — producing a reviewed `design_draft.md`.
-    That draft is the input to `/speckit-specify`, same as any other feature description; EGM
-    has no task-breakdown step of its own — `/speckit-plan` → `/speckit-tasks` still writes
-    `tasks.md` afterward. Skip EGM for small or well-understood features; it is not required.
+  - **EGM gates** (optional, `egm:` in the config, rule 14): EGM (google/elephant-goldfish-model,
+    a separate plugin) reviews the documents at four points — design before `/speckit-specify`,
+    `spec.md`, `tasks.md`, and drift before release. Its reviewed `design_draft.md` is the input
+    to `/speckit-specify`; Spec Kit still writes `plan.md` and `tasks.md`.
 - **GitHub issues** (projects that receive them): the user runs `/triage` (mattpocock/skills) to
   classify the issue and write an agent brief, then `/lead-dev-qa:intake #N` turns it into Spec Kit
   work: a bug in an existing feature → a `[tests]` regression-test task + a fix task in that
@@ -181,6 +178,12 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     report, these rules, the constitution and the feature's specs, checks what is in flight, and lists
     the pending tasks with a proposed next one. It is read-only; the rule 1 ask still comes before any
     agent is launched. It is the counterpart of rule 11 (`handoff` ends a session, `retake` starts one).
+14. **EGM gates.** If the config has an `egm:` block, read
+    [`references/egm.md`](references/egm.md) and stop at each gate it turns on: design (before
+    `/speckit-specify`), spec review (before `/speckit-plan`), tasks review (before the first
+    phase's rule 1 ask) and drift (before release, or at handoff). EGM skills are user-only: write
+    out the exact command for the user to type, wait, and record the gate on the **EGM** line of
+    `progress.md`. Findings that change the spec, plan or tasks are written there (rule 10).
 
 ## Request templates
 

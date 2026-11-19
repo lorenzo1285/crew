@@ -29,8 +29,9 @@ filled checklist at the end.
 | R11 | **optional skills**: `grilling`, `grill-with-docs` (spec interviews; needs `grilling` + `domain-modeling`), `domain-modeling`, `diagnosing-bugs` (dev on bug-fix tasks), `claude-handoff` (handoff step 7: continue in a fresh background session), `triage` + `setup-matt-pocock-skills` (GitHub issues → `/lead-dev-qa:intake`, step 7) | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff -s triage -s setup-matt-pocock-skills` |
 | R12 | **plugin enabled** in this project | `/plugin` lists `lead-dev-qa` as enabled | `/plugin` → enable |
 | R13 | **optional: pre-commit** (fast checks on every commit, step 6) | `pre-commit --version` | `uv tool install pre-commit` |
+| R14 | **optional: EGM plugin** (document review gates, step 8) | `/plugin` lists `egm` as enabled | `claude plugin marketplace add google/elephant-goldfish-model` then `claude plugin install egm@egm` |
 
-R1–R10 and R12 must be ✅ before running `/speckit-implement`; R11 and R13 are optional. After installing a
+R1–R10 and R12 must be ✅ before running `/speckit-implement`; R11, R13 and R14 are optional. After installing a
 skill, the user restarts Claude Code (or runs `/reload-plugins`) so it shows in the skill list.
 
 The templates named below are in `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/`.
@@ -88,7 +89,26 @@ tell the user to type `/setup-matt-pocock-skills` (user-invoked): it writes
 `CLAUDE.md`, and creates the five triage labels. Then the flow is `/triage` → `/lead-dev-qa:intake #N`.
 Its `## Agent skills` block and this plugin's workflow line live side by side in `CLAUDE.md`.
 
-## 8. Report
+## 8. EGM gates (optional — ask the user)
+
+EGM reviews documents with fresh-context reviewers at four points: design before
+`/speckit-specify`, `spec.md`, `tasks.md`, and drift before release (`workflow` rule 14,
+`skills/workflow/references/egm.md`). Explain it with one example ("gate 3 flags a task like
+'write failing tests for X' that never says which error X raises, before an agent starts on it"),
+mention that each review starts several agents, then ask whether to turn the gates on. If yes and
+R14 is ✅, add to `.claude/workflow.yaml`:
+
+```yaml
+egm:
+  design_before_specify: ask   # ask | always | never
+  review_spec: true
+  review_tasks: true
+  drift_report: release        # never | handoff | release
+```
+
+and let the user switch single gates off. If no, leave the block out.
+
+## 9. Report
 
 Show the checklist with ✅ / ❌, the files created or changed, and what the user still has to do.
 The first command afterwards is `/speckit-implement <first task>`.

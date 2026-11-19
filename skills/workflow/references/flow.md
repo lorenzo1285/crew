@@ -4,10 +4,13 @@ Diagram of the rules in `../SKILL.md`.
 
 ```mermaid
 flowchart TD
-    EG{Design-heavy feature?} -- yes --> EG1["/egm-brainstorm → /egm-draft →<br/>/egm-review (EGM, separate plugin)<br/>— design_draft.md"]
-    EG -- no --> SK
-    EG1 --> SK["/speckit-specify → /speckit-plan →<br/>/speckit-tasks — tasks.md"]
-    SK --> A([Task from tasks.md])
+    EG{EGM gate 1 — design-heavy feature?<br/>rule 14} -- yes --> EG1["/egm:egm-brainstorm → /egm:egm-draft →<br/>/egm:egm-review → /egm:egm-resolve<br/>— design_draft.md"]
+    EG -- no --> SP
+    EG1 --> SP["/speckit-specify — spec.md"]
+    SP --> G2["EGM gate 2 — spec review<br/>/egm:egm-review-loop spec.md"]
+    G2 --> PT["/speckit-plan → /speckit-tasks — tasks.md"]
+    PT --> G3["EGM gate 3 — tasks review<br/>/egm:egm-review-loop tasks.md"]
+    G3 --> A([Task from tasks.md])
     A --> B{Foundational, needs decisions<br/>in conversation, or trivial?}
     B -- yes --> L[Lead does it in the main session<br/>trivial: only after the user agrees — rule 2]
     B -- no --> C[Lead tells the user which agent<br/>gets which task — rule 1]
@@ -49,3 +52,5 @@ flowchart TD
     CL -. user ends the session .-> H([Handoff — rule 11])
 ```
 
+EGM gates 2 and 3 run only when `egm:` turns them on (rule 14); gate 4 (`/egm:egm-drift-report`)
+runs before the feature branch is merged and tagged, or at handoff (`drift_report: handoff`).
