@@ -1,6 +1,9 @@
 ---
 name: intake
-description: Turn a triaged GitHub issue into Spec Kit work for the lead-dev-qa workflow — a bug inside an existing feature becomes a [tests] regression-test task plus a fix task in that feature's tasks.md; an enhancement or a larger bug becomes the input of /speckit-specify. Use after /triage labels an issue ready-for-agent or ready-for-human, or when the user says "take #17", "work on issue 17", "turn #17 into a spec/task".
+description: "Turn a triaged GitHub issue into Spec Kit work: a bug becomes a [tests] task plus a fix task, an enhancement feeds /speckit-specify. Use for 'take #17' or after /triage."
+metadata:
+  author: lorenzo1285
+  tags: [spec-kit, github-issues, intake]
 ---
 
 # Intake: from a triaged issue to Spec Kit

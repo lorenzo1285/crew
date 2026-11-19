@@ -1,6 +1,9 @@
 ---
 name: workflow
-description: How the lead session implements a Spec Kit tasks.md with the dev, dev-light, dev-tests and qa agents — routing, worktrees from an explicit Base, the QA re-review loop, the commit gate, progress.md and the session handoff. Use whenever running /speckit-implement or implementing any tasks.md task, and when the user ends a session ("save everything, commit, push and clear").
+description: "Lead rules for implementing a Spec Kit tasks.md with dev, dev-light, dev-tests and qa agents: routing, worktrees, QA loop, commit gate. Use for /speckit-implement or any tasks.md task."
+metadata:
+  author: lorenzo1285
+  tags: [spec-kit, subagents, qa]
 ---
 
 # Lead / Dev / QA workflow
@@ -50,52 +53,8 @@ config values.
 
 ## Flow
 
-```mermaid
-flowchart TD
-    EG{Design-heavy feature?} -- yes --> EG1["/egm-brainstorm → /egm-draft →<br/>/egm-review (EGM, separate plugin)<br/>— design_draft.md"]
-    EG -- no --> SK
-    EG1 --> SK["/speckit-specify → /speckit-plan →<br/>/speckit-tasks — tasks.md"]
-    SK --> A([Task from tasks.md])
-    A --> B{Foundational, needs decisions<br/>in conversation, or trivial?}
-    B -- yes --> L[Lead does it in the main session<br/>trivial: only after the user agrees — rule 2]
-    B -- no --> C[Lead tells the user which agent<br/>gets which task — rule 1]
-    C --> D{User approves?}
-    D -- no --> X([Stop / re-plan])
-    D -- yes --> W[Check git worktree list;<br/>Base = lead's local HEAD — rule 9]
-    W --> R{Task tag}
-    R -- "[light]" --> DL[dev-light]
-    R -- "[tests]" --> DT[dev-tests]
-    R -- other --> DV[dev]
-    DL -- ESCALATE --> DV
-    DT -- ESCALATE --> DV
-    DL --> REP[Dev report on disk<br/>TASK-dev.md]
-    DT --> REP
-    DV --> REP
-    REP --> DN{Report lists<br/>Decisions needed?}
-    DN -- yes --> SP{Spec / tasks answer it?<br/>rule 10}
-    SP -- yes --> SM
-    SP -- no --> U1[Lead asks the user,<br/>one question at a time;<br/>answer goes into spec]
-    U1 --> U2{Tests must change?}
-    U2 -- yes --> SM[SendMessage answers<br/>to the same agent]
-    SM --> REP
-    U2 -- no --> QA
-    DN -- no --> QA[qa reviews: base, diff scope,<br/>spec, constitution, full suite]
-    QA --> V{Verdict}
-    V -- "FAIL: critical/major" --> CAP{Fix rounds < max?}
-    CAP -- yes --> FX[Same agent fixes exactly the findings<br/>as QA wrote them — no lead fix]
-    FX --> QA
-    CAP -- no --> UX([Stop: bring findings to the user])
-    V -- "PASS with minors" --> MF[Same agent fixes the minors<br/>without asking — one pass]
-    MF --> QM[qa re-reviews the fix once]
-    QM --> G
-    V -- "PASS, no findings" --> G[Commit gate — rule 7:<br/>merge worktree changes,<br/>lead runs the test command,<br/>graphify update . if present,<br/>save TASK-qa.md, update progress.md]
-    L --> G2
-    G --> G2{User OK?}
-    G2 -- yes --> CM[Lead commits — agents never commit]
-    CM --> CL[Remove worktree + branch,<br/>git worktree prune]
-    CL --> N([Next task — ask again])
-    CL -. user ends the session .-> H([Handoff — rule 11])
-```
+The flow diagram (tasks → routing → QA loop → commit gate → handoff) is in
+[`references/flow.md`](references/flow.md). The rules below are the source of truth.
 
 ## Rules
 
@@ -223,32 +182,9 @@ flowchart TD
     the pending tasks with a proposed next one. It is read-only; the rule 1 ask still comes before any
     agent is launched. It is the counterpart of rule 11 (`handoff` ends a session, `retake` starts one).
 
-## Request template — dev / dev-light / dev-tests
+## Request templates
 
-```
-Task: <TASK_ID> — <task text from tasks.md>
-Feature folder: <feature>
-Base: <commit>   (lead's local HEAD; the agent detaches here first)
-Requirements: <FR-xxx, SC-xxx, User Story N scenarios k..m> (read them in spec.md)
-Design refs: <research.md Rn, data-model.md §x, contracts/... section>
-Files to create/change: <paths>
-Example / mapping to follow: <path or table>   (required for dev-light)
-Tests: <test file path(s)>; must fail before the change, pass after
-       (dev-tests: must fail today for the right reason; name the existing tests to copy)
-Out of scope: <anything nearby it must not touch>
-[Issue: #N — agent brief in the issue; bug fixes follow the diagnosing-bugs skill]
-[Re-work round: previous QA report at <feature>/agent-reports/<TASK_ID>-qa[-rN].md — fix only its findings]
-```
-
-## Request template — qa
-
-```
-Task: <TASK_ID> — <task text>
-Feature folder: <feature>
-Worktree: <path>  Branch: <branch>  Base: <commit the dev agent detached to>
-Dev report: <worktree>/<feature>/agent-reports/<TASK_ID>-dev[-rN].md
-Requirements to verify: <FR/SC/scenarios>
-[Re-review round: previous QA report at <feature>/agent-reports/<TASK_ID>-qa[-rN].md]
-```
-
-Every request names its inputs explicitly — no "look around and decide".
+**Before writing any agent request, read
+[`references/request-templates.md`](references/request-templates.md)** and fill in the template for
+the agent (dev / dev-light / dev-tests, or qa). Every request names its inputs explicitly — no
+"look around and decide".
