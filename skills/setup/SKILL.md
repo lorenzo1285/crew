@@ -1,6 +1,9 @@
 ---
 name: setup
-description: Check the requirements of the lead-dev-qa workflow in the current project and set it up — Spec Kit, git, bash, the tdd and code-review skills, the project's .claude/workflow.yaml, the CLAUDE.md pointer, progress.md, optional pre-commit checks and optional GitHub-issue intake. Use once per project, or when the workflow skill finds .claude/workflow.yaml missing.
+description: "Check and set up the lead-dev-qa workflow in a project (Spec Kit, git, skills, .claude/workflow.yaml). Use once per project or when workflow.yaml is missing. Not for running tasks."
+metadata:
+  author: lorenzo1285
+  tags: [setup, spec-kit, workflow]
 ---
 
 # Set up the lead-dev-qa workflow in a project

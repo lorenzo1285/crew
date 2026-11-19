@@ -1,6 +1,9 @@
 ---
 name: retake
-description: Resume work in a lead-dev-qa project at the start of a session or after a break — read the progress file, the graphify report, the workflow rules, the constitution and the feature's specs, check what is in flight, then list the pending tasks in order and propose the next one. Read-only; never dispatches an agent or edits a file. Use when the user says "retake", "let's retake", "where were we", "continue", "pick up where we left off".
+description: "Start or resume a lead-dev-qa session: read progress.md, rules and specs, list pending tasks, propose the next. Read-only. Use for 'retake', 'where were we'. Not for mid-task questions."
+metadata:
+  author: lorenzo1285
+  tags: [workflow, session-start, spec-kit]
 ---
 
 # Retake

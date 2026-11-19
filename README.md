@@ -249,7 +249,7 @@ lead-dev-qa/
 │   │                          #   no git clean -f / checkout . / restore .
 │   └── guard-tests-only.sh    # dev-tests: writes only under tests_dir + agent-reports/
 └── skills/
-    ├── workflow/SKILL.md      # the lead's rules (flow, routing, QA loop, commit gate, templates)
+    ├── workflow/SKILL.md      # the lead's rules (routing, QA loop, commit gate); references/ = flow diagram, request templates
     ├── intake/SKILL.md        # triaged GitHub issue → tasks or /speckit-specify
     ├── setup/SKILL.md         # requirements checklist + project setup
     ├── setup/templates/       # workflow.yaml, claude-md-snippet.md, progress.md,

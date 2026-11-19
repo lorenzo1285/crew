@@ -1,6 +1,9 @@
 ---
 name: handoff
-description: End-of-session handoff for the lead-dev-qa workflow — save and commit tracked work, bring progress.md up to date, update memory, remove leftover agent worktrees, push the feature branch, report, then continue in a fresh session (claude-handoff) or clear. Use when the user ends a session ("save everything, commit, push and clear", "wrap up", "handoff").
+description: "End a lead-dev-qa session: commit tracked work, update progress.md and memory, remove agent worktrees, push, then hand off. Use for 'wrap up', 'handoff', 'save, commit, push and clear'."
+metadata:
+  author: lorenzo1285
+  tags: [workflow, handoff, git]
 ---
 
 # Session handoff
