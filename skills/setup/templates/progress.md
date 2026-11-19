@@ -5,7 +5,7 @@
 
 ## Start here
 
-**Run:** `/speckit-implement <next task>` · **Follow:** `lead-dev-qa:workflow` skill (settings in `.claude/workflow.yaml`)
+**Run:** `/speckit-implement <next task>` · **Follow:** `crew:workflow` skill (settings in `.claude/workflow.yaml`)
 **In flight:** none.
 **EGM:** design — · spec — · tasks — · drift — (only with `egm:` in the config; ✅ done, ⏳ due, ⏭ skipped)
 **Suite now:** <N passed, M skipped> (`<test_command>`, ~<time>).

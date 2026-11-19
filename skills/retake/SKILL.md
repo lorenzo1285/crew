@@ -1,6 +1,6 @@
 ---
 name: retake
-description: "Start or resume a lead-dev-qa session: read progress.md, rules and specs, list pending tasks, propose the next. Read-only. Use for 'retake', 'where were we'. Not for mid-task questions."
+description: "Start or resume a crew session: read progress.md, rules and specs, list pending tasks, propose the next. Read-only. Use for 'retake', 'where were we'. Not for mid-task questions."
 metadata:
   author: lorenzo1285
   tags: [workflow, session-start, spec-kit]

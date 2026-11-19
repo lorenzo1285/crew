@@ -1,4 +1,4 @@
-# .pre-commit-config.yaml for a Python project (lead-dev-qa setup, optional step).
+# .pre-commit-config.yaml for a Python project (crew setup, optional step).
 # Fast checks only (~seconds). Tests are NOT run here: the lead runs the full suite at the
 # commit gate. Update the pinned versions with `pre-commit autoupdate`.
 repos:

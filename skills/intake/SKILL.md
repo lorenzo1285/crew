@@ -10,13 +10,13 @@ metadata:
 
 `/triage` (mattpocock/skills) decides **what to do** with an issue and writes an **agent brief**.
 This skill decides **where it goes in Spec Kit**, so it then runs through the normal workflow
-(`lead-dev-qa:workflow`: dev / dev-tests / qa, commit gate). Nothing here changes GitHub or
+(`crew:workflow`: dev / dev-tests / qa, commit gate). Nothing here changes GitHub or
 `tasks.md` without the user's OK.
 
 ```
 GitHub issue ──/triage──▶ ready-for-agent / ready-for-human + agent brief
                                │
-                         /lead-dev-qa:intake #N
+                         /crew:intake #N
                  ┌─────────────┴──────────────┐
           bug in an existing feature     enhancement / larger bug
           → 2 tasks in its tasks.md      → /speckit-specify from the brief

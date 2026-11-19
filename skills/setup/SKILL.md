@@ -1,12 +1,12 @@
 ---
 name: setup
-description: "Check and set up the lead-dev-qa workflow in a project (Spec Kit, git, skills, .claude/workflow.yaml). Use once per project or when workflow.yaml is missing. Not for running tasks."
+description: "Check and set up the crew workflow in a project (Spec Kit, git, skills, .claude/workflow.yaml). Use once per project or when workflow.yaml is missing. Not for running tasks."
 metadata:
   author: lorenzo1285
   tags: [setup, spec-kit, workflow]
 ---
 
-# Set up the lead-dev-qa workflow in a project
+# Set up the crew workflow in a project
 
 Go through the checklist in order. For each item, check it yourself first. Mark it ✅ or ❌, and
 for ❌ give the user the install command. Do not install anything without the user's OK. Show the
@@ -26,8 +26,8 @@ filled checklist at the end.
 | R8 | **`tdd` skill** (preloaded by `dev` and `dev-tests`) | `~/.claude/skills/tdd/SKILL.md` or `.claude/skills/tdd/SKILL.md` exists | `npx skills add mattpocock/skills -g -s tdd` — without it the agents still run, but lose the test-quality guidance |
 | R9 | **`code-review` skill** (preloaded by `qa`) | `~/.claude/skills/code-review/SKILL.md` or `.claude/skills/code-review/SKILL.md` exists (mattpocock/skills' two-axis Standards+Spec version) | `npx skills add mattpocock/skills -g -s code-review` — without it `qa` falls back to Claude Code's own built-in `code-review` skill, a single-pass bug scan with no Standards/Spec split |
 | R10 | **test runner** works | run the `test_command` you will put in the config (step 2) once | fix the project's test setup first |
-| R11 | **optional skills**: `grilling`, `grill-with-docs` (spec interviews; needs `grilling` + `domain-modeling`), `domain-modeling`, `diagnosing-bugs` (dev on bug-fix tasks), `claude-handoff` (handoff step 7: continue in a fresh background session), `triage` + `setup-matt-pocock-skills` (GitHub issues → `/lead-dev-qa:intake`, step 7) | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff -s triage -s setup-matt-pocock-skills` |
-| R12 | **plugin enabled** in this project | `/plugin` lists `lead-dev-qa` as enabled | `/plugin` → enable |
+| R11 | **optional skills**: `grilling`, `grill-with-docs` (spec interviews; needs `grilling` + `domain-modeling`), `domain-modeling`, `diagnosing-bugs` (dev on bug-fix tasks), `claude-handoff` (handoff step 7: continue in a fresh background session), `triage` + `setup-matt-pocock-skills` (GitHub issues → `/crew:intake`, step 7) | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff -s triage -s setup-matt-pocock-skills` |
+| R12 | **plugin enabled** in this project | `/plugin` lists `crew` as enabled | `/plugin` → enable |
 | R13 | **optional: pre-commit** (fast checks on every commit, step 6) | `pre-commit --version` | `uv tool install pre-commit` |
 | R14 | **optional: EGM plugin** (document review gates, step 8) | `/plugin` lists `egm` as enabled | `claude plugin marketplace add google/elephant-goldfish-model` then `claude plugin install egm@egm` |
 
@@ -86,7 +86,7 @@ at commit"), then ask whether to add it. If yes:
 If `gh issue list` shows issues (or the user expects them) and the `triage` skill is installed,
 tell the user to type `/setup-matt-pocock-skills` (user-invoked): it writes
 `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, an `## Agent skills` block in
-`CLAUDE.md`, and creates the five triage labels. Then the flow is `/triage` → `/lead-dev-qa:intake #N`.
+`CLAUDE.md`, and creates the five triage labels. Then the flow is `/triage` → `/crew:intake #N`.
 Its `## Agent skills` block and this plugin's workflow line live side by side in `CLAUDE.md`.
 
 ## 8. EGM gates (optional — ask the user)
