@@ -252,6 +252,7 @@ Typical prompts during a run:
 | `max_parallel_agents` | agents at once | `3` |
 | `max_fix_rounds` | QA FAIL rounds before the lead stops and asks you | `3` |
 | `known_facts` | one-line facts every agent must respect (library quirks, conventions) | `- "Never call X on an existing Y"` |
+| `egm` | optional EGM gates (rule 14): `design_before_specify` ask/always/never, `review_spec`, `review_tasks` true/false, `drift_report` never/handoff/release; omit = no gates | `review_tasks: true` |
 
 The template with comments is `skills/setup/templates/workflow.yaml`.
 
