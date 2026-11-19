@@ -190,24 +190,46 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 ## Daily use
 
 ```
-/egm:egm-brainstorm <idea>                 # EGM gate 1 (optional): design-heavy features only
-/egm:egm-draft                             #   design_draft.md
-/egm:egm-review design_draft.md            #   fresh-eyes review; feed the approved draft to /speckit-specify
+# start of a session or after a break
+/lead-dev-qa:retake                        # where work stopped, due EGM gates, pending tasks, proposed next task
+
+# new feature
+/egm:egm-brainstorm <idea>                 # EGM gate 1 (optional): design-heavy features only, concepts_brief.md
+/egm:egm-draft                             #   design_draft.md, section by section
+/egm:egm-review design_draft.md            #   fresh-eyes review (5 phases)
+/egm:egm-resolve                           #   pick the findings to fix; the approved draft feeds /speckit-specify
 /speckit-specify <feature description>     # spec.md
 /speckit-clarify                           # optional: tighten the spec
 /egm:egm-review-loop                       # EGM gate 2 (optional): spec.md, zoom out + comprehension
 /speckit-plan                              # plan.md, research.md, data-model.md, contracts/
-/speckit-tasks                             # tasks.md — tag tasks [light] / [tests] where it fits
+/speckit-tasks                             # tasks.md, tag tasks [light] / [tests] where it fits
 /egm:egm-review-loop                       # EGM gate 3 (optional): tasks.md, implementation readiness
+/speckit-analyze                           # cross-check spec / plan / tasks once
+
+# build, phase by phase
 /speckit-implement <task or phase>         # the lead runs the workflow, e.g. "/speckit-implement T012"
-...
+...                                        # per phase: ask -> agents -> qa -> commit gate (your OK)
+
+# end of a session
 "save everything, commit, push and clear"  # the lead runs the handoff: fresh session (claude-handoff) or /clear
+
+# release
+/egm:egm-drift-report <specs_dir>/<feature>/   # EGM gate 4 (optional): spec vs code before merging
+# then merge the feature branch to main (PR) and tag vX.Y.Z
 ```
 
-Next session: with `claude-handoff` it is already running in the background (`claude agents` to open it); otherwise open `<feature>/progress.md`, whose **Run** line is the command to start with.
+The `/egm:` lines run only when `.claude/workflow.yaml` has an `egm:` block (`setup` step 8); the
+lead stops at each gate and writes out the exact command, with the parameters filled in
+(`skills/workflow/references/egm.md`). EGM skills are user-only, so you type them.
+
+Next session: with `claude-handoff` it is already running in the background (`claude agents` to
+open it); otherwise start with `/lead-dev-qa:retake`, or open `<feature>/progress.md`, whose
+**Run** line is the command to start with.
 
 Typical prompts during a run:
 
+- *"003 has several ways to build it: run EGM gate 1 first? `/egm:egm-brainstorm …`"* → run it, or skip (recorded as ⏭ on the EGM line).
+- *"tasks.md is ready; EGM gate 3 is due: `/egm:egm-review-loop` with …"* → run it before phase 1.
 - *"T012 is one copy command — do it yourself, no agent?"* → answer yes/no (rule 2, trivial tasks).
 - *"dev-tests lists 2 decisions the spec doesn't state: …"* → pick an option; it's written into the spec.
 - *"QA PASS, suite 120 passed — commit?"* → OK to commit.
