@@ -1,4 +1,4 @@
-# .pre-commit-config.yaml for any language (lead-dev-qa setup, optional step).
+# .pre-commit-config.yaml for any language (crew setup, optional step).
 # Language-independent fast checks. Add the project's formatter/linter hook if it has one
 # (e.g. https://github.com/pre-commit/mirrors-prettier for JS/TS, golangci-lint for Go).
 # Tests are NOT run here: the lead runs the full suite at the commit gate.

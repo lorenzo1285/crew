@@ -43,7 +43,7 @@ config values.
     `spec.md`, `tasks.md`, and drift before release. Its reviewed `design_draft.md` is the input
     to `/speckit-specify`; Spec Kit still writes `plan.md` and `tasks.md`.
 - **GitHub issues** (projects that receive them): the user runs `/triage` (mattpocock/skills) to
-  classify the issue and write an agent brief, then `/lead-dev-qa:intake #N` turns it into Spec Kit
+  classify the issue and write an agent brief, then `/crew:intake #N` turns it into Spec Kit
   work: a bug in an existing feature → a `[tests]` regression-test task + a fix task in that
   feature's `tasks.md`; an enhancement → `/speckit-specify` from the brief. From there it is an
   ordinary task. A task that names an issue keeps `#N` in its request, report and commit.
@@ -171,7 +171,7 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     - **If "file it" and the project tracks GitHub issues**: suggest the user open an issue and run
       `/triage` on it (mattpocock/skills). The lead never files the issue or runs `/triage` itself —
       both are the user's action (`triage` is `disable-model-invocation: true`; no model can call
-      it). A triaged issue re-enters this workflow normally via `/lead-dev-qa:intake #N`.
+      it). A triaged issue re-enters this workflow normally via `/crew:intake #N`.
 
 13. **Session start: retake.** When the user opens a session or resumes after a break ("retake",
     "where were we", "continue"), run the `retake` skill first: it reads `progress.md`, the graphify

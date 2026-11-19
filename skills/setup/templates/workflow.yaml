@@ -1,4 +1,4 @@
-# Project settings for the lead-dev-qa workflow (plugin skills `workflow`, `handoff`, and the
+# Project settings for the crew workflow (plugin skills `workflow`, `handoff`, and the
 # dev / dev-light / dev-tests / qa agents read this file). Keep it in git.
 
 # Full test suite: the lead runs it before every commit; agents run it before reporting.

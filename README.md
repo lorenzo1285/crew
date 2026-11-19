@@ -1,8 +1,10 @@
-# lead-dev-qa
+# crew — a supervised factory for Spec Kit
 
 A Claude Code plugin for implementing a [Spec Kit](https://github.com/github/spec-kit) `tasks.md`
 with a small team of subagents, test-first, with an independent QA review on every task and nothing
-committed without your OK.
+committed without your OK. Agents produce; the lead session and you keep the gates.
+
+Formerly `lead-dev-qa` (renamed in v1.0.0, see [Upgrading from lead-dev-qa](#upgrading-from-lead-dev-qa)).
 
 - [What it does](#what-it-does)
 - [How it works](#how-it-works)
@@ -31,11 +33,11 @@ Four skills:
 
 | Skill | When |
 |---|---|
-| `/lead-dev-qa:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
-| `/lead-dev-qa:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
-| `/lead-dev-qa:intake #N` | turn an issue that `/triage` marked ready into Spec Kit work (tasks or a new spec) |
-| `/lead-dev-qa:retake` | start of a session or after a break: reads `progress.md`, the graphify report, the workflow rules, the constitution and the feature's specs, checks what is in flight, then lists the pending tasks and proposes the next one (read-only, dispatches nothing) |
-| `/lead-dev-qa:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, then you continue in a fresh background session (`/claude-handoff …`, line written out by the lead) or `/clear` |
+| `/crew:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
+| `/crew:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
+| `/crew:intake #N` | turn an issue that `/triage` marked ready into Spec Kit work (tasks or a new spec) |
+| `/crew:retake` | start of a session or after a break: reads `progress.md`, the graphify report, the workflow rules, the constitution and the feature's specs, checks what is in flight, then lists the pending tasks and proposes the next one (read-only, dispatches nothing) |
+| `/crew:handoff` | end of session: commit, `progress.md`, memory, clean worktrees, push, then you continue in a fresh background session (`/claude-handoff …`, line written out by the lead) or `/clear` |
 
 ## How it works
 
@@ -96,7 +98,7 @@ Key ideas:
 
 ## Requirements
 
-`/lead-dev-qa:setup` checks all of these and tells you what's missing; it doesn't install anything
+`/crew:setup` checks all of these and tells you what's missing; it doesn't install anything
 without asking.
 
 | # | Requirement | Check | Install |
@@ -125,13 +127,13 @@ without asking.
 4. **Skills** — `npx skills add mattpocock/skills -g -s tdd -s code-review` (plus the optional ones from R11).
 5. **The plugin** — in Claude Code:
    ```
-   /plugin marketplace add lorenzo1285/lead-dev-qa
-   /plugin install lead-dev-qa@lorenzo-plugins
+   /plugin marketplace add lorenzo1285/crew
+   /plugin install crew@lorenzo-plugins
    ```
    Choose the scope when asked: *user* (every project) or *project*. Restart Claude Code (or run
-   `/reload-plugins`) and check that `/lead-dev-qa:setup` appears.
+   `/reload-plugins`) and check that `/crew:setup` appears.
 
-Trying local changes without installing: `claude --plugin-dir /path/to/lead-dev-qa`.
+Trying local changes without installing: `claude --plugin-dir /path/to/crew`.
 
 > Don't enable this plugin in a project that already has its own `dev` / `dev-light` / `dev-tests` /
 > `qa` agents in `.claude/agents/` — the names overlap and both sets of guards would fire.
@@ -140,7 +142,7 @@ Trying local changes without installing: `claude --plugin-dir /path/to/lead-dev-
 
 In the project folder:
 
-1. `/lead-dev-qa:setup` — goes through the checklist, then (asking first):
+1. `/crew:setup` — goes through the checklist, then (asking first):
    - writes `.claude/workflow.yaml` (proposes the test command from the project's language),
    - appends the workflow line to `CLAUDE.md` (without it nothing starts the workflow),
    - adds `.claude/worktrees/` to `.gitignore`,
@@ -175,7 +177,7 @@ skills (R11) and one `/setup-matt-pocock-skills` run (labels + `docs/agents/`).
 GitHub issue #17
   └─ /triage                    you + Claude classify it, reproduce it, write an agent brief
        │                        → needs-info / wontfix stop here; ready-for-agent / -human go on
-  └─ /lead-dev-qa:intake #17    checks it isn't planned already, proposes the route:
+  └─ /crew:intake #17    checks it isn't planned already, proposes the route:
        ├─ A. bug in an existing feature → 2 tasks in its tasks.md:
        │       [tests] regression test (fails with #17's symptom) + fix (dev uses diagnosing-bugs)
        └─ B. enhancement / larger bug → /speckit-specify from the brief → plan → tasks
@@ -191,7 +193,7 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 
 ```
 # start of a session or after a break
-/lead-dev-qa:retake                        # where work stopped, due EGM gates, pending tasks, proposed next task
+/crew:retake                        # where work stopped, due EGM gates, pending tasks, proposed next task
 
 # new feature
 /egm:egm-brainstorm <idea>                 # EGM gate 1 (optional): design-heavy features only, concepts_brief.md
@@ -223,7 +225,7 @@ lead stops at each gate and writes out the exact command, with the parameters fi
 (`skills/workflow/references/egm.md`). EGM skills are user-only, so you type them.
 
 Next session: with `claude-handoff` it is already running in the background (`claude agents` to
-open it); otherwise start with `/lead-dev-qa:retake`, or open `<feature>/progress.md`, whose
+open it); otherwise start with `/crew:retake`, or open `<feature>/progress.md`, whose
 **Run** line is the command to start with.
 
 Typical prompts during a run:
@@ -259,7 +261,7 @@ The template with comments is `skills/setup/templates/workflow.yaml`.
 ## What's inside
 
 ```
-lead-dev-qa/
+crew/
 ├── .claude-plugin/
 │   ├── plugin.json            # plugin manifest (name, version)
 │   └── marketplace.json       # lets this repo be added with /plugin marketplace add
@@ -283,7 +285,7 @@ lead-dev-qa/
     └── handoff/SKILL.md       # end-of-session steps
 ```
 
-How the guards tell agents apart: Claude Code passes `agent_type` (e.g. `lead-dev-qa:dev-tests`) in
+How the guards tell agents apart: Claude Code passes `agent_type` (e.g. `crew:dev-tests`) in
 every hook input fired inside a subagent; the main session has none, so the lead always passes.
 Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards live in
 `hooks/hooks.json`.
@@ -305,7 +307,7 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
 | Symptom | Cause / fix |
 |---|---|
 | `/plugin marketplace add` says repository not found | private repo: run `gh auth login` (or set git credentials) on that machine |
-| `/lead-dev-qa:*` skills don't show | plugin not enabled for this scope: `/plugin` → enable; restart or `/reload-plugins` |
+| `/crew:*` skills don't show | plugin not enabled for this scope: `/plugin` → enable; restart or `/reload-plugins` |
 | agent reports `BLOCKED: wrong base` | the request had no `Base:` line or the commit isn't in the worktree; the lead re-dispatches with its local HEAD |
 | hook error `bash: not found` | install Git for Windows (bash) and restart Claude Code |
 | `dev-tests` blocked writing a fixture | the fixture is outside `tests_dir`; move it under the tests folder or change `tests_dir` |
@@ -332,6 +334,19 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
   `claude plugin install egm@egm`)
 - uv — <https://docs.astral.sh/uv/>
 - GitHub CLI — <https://cli.github.com/>
+
+## Upgrading from lead-dev-qa
+
+v1.0.0 renamed the plugin from `lead-dev-qa` to `crew`. Commands, agents and the qa memory folder
+follow the new name: `/lead-dev-qa:retake` → `/crew:retake`, `lead-dev-qa:dev` → `crew:dev`.
+
+1. `claude plugin uninstall lead-dev-qa@lorenzo-plugins` (per scope you installed it in), then
+   `claude plugin marketplace update lorenzo-plugins` and `claude plugin install crew@lorenzo-plugins`.
+2. In each project: `.claude/settings.json` `enabledPlugins` → `"crew@lorenzo-plugins": true`
+   (and `extraKnownMarketplaces` repo → `lorenzo1285/crew`).
+3. In each project's `CLAUDE.md`, replace `lead-dev-qa:` with `crew:`.
+4. Move qa's notes: `git mv .claude/agent-memory/lead-dev-qa-qa .claude/agent-memory/crew-qa`
+   (Claude Code names the folder after the agent, `:` → `-`).
 
 ## License
 
