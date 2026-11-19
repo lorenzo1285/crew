@@ -35,3 +35,11 @@ max_fix_rounds: 3
 # One line each; the agents read them before they start. Example:
 #   - "Never call add_or_update on an existing data source: it drops its assets."
 known_facts: []
+
+# Optional EGM document-review gates (needs the egm plugin; workflow rule 14,
+# skills/workflow/references/egm.md). Leave commented out for no gates.
+# egm:
+#   design_before_specify: ask   # ask | always | never
+#   review_spec: true            # after /speckit-specify
+#   review_tasks: true           # after /speckit-tasks
+#   drift_report: release        # never | handoff | release

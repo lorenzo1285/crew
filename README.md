@@ -190,13 +190,15 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 ## Daily use
 
 ```
-/egm-brainstorm <idea>                     # optional, design-heavy features only: concepts_brief.md
-/egm-draft                                 # design_draft.md
-/egm-review design_draft.md                # fresh-eyes review; feed the approved draft to /speckit-specify
+/egm:egm-brainstorm <idea>                 # EGM gate 1 (optional): design-heavy features only
+/egm:egm-draft                             #   design_draft.md
+/egm:egm-review design_draft.md            #   fresh-eyes review; feed the approved draft to /speckit-specify
 /speckit-specify <feature description>     # spec.md
 /speckit-clarify                           # optional: tighten the spec
+/egm:egm-review-loop                       # EGM gate 2 (optional): spec.md, zoom out + comprehension
 /speckit-plan                              # plan.md, research.md, data-model.md, contracts/
 /speckit-tasks                             # tasks.md — tag tasks [light] / [tests] where it fits
+/egm:egm-review-loop                       # EGM gate 3 (optional): tasks.md, implementation readiness
 /speckit-implement <task or phase>         # the lead runs the workflow, e.g. "/speckit-implement T012"
 ...
 "save everything, commit, push and clear"  # the lead runs the handoff: fresh session (claude-handoff) or /clear
@@ -300,8 +302,9 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
   - Skills — <https://code.claude.com/docs/en/skills>
 - `npx skills` CLI — <https://github.com/vercel-labs/skills>
 - `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff`, `triage`, `setup-matt-pocock-skills` skills — <https://github.com/mattpocock/skills> (`triage`: <https://www.skills.sh/mattpocock/skills/triage>) (`claude-handoff`: <https://www.skills.sh/mattpocock/skills/claude-handoff>)
-- EGM (`/egm-brainstorm` → `/egm-draft` → `/egm-review`, optional step before `/speckit-specify`
-  for features with real design decisions) — <https://github.com/google/elephant-goldfish-model>
+- EGM (optional document-review gates: design before `/speckit-specify`, `spec.md`, `tasks.md`,
+  drift before release; `egm:` in `.claude/workflow.yaml`, workflow rule 14,
+  `skills/workflow/references/egm.md`) — <https://github.com/google/elephant-goldfish-model>
   (separate plugin: `claude plugin marketplace add google/elephant-goldfish-model` then
   `claude plugin install egm@egm`)
 - uv — <https://docs.astral.sh/uv/>

@@ -42,6 +42,9 @@ Run the steps in order. Independent reads go in one parallel batch.
      waiting on the user (`[user]` tag, approval, a decision), or needs a live deploy/other
      external event;
    - **routing** under rule 3 (`dev`, `dev-light`, `dev-tests`, lead-only, user action);
+   - **EGM gates**: if the config has an `egm:` block, read the **EGM** line of `progress.md`
+     and list any gate that is due (⏳) before the next task, with the command for the user
+     (`workflow` rule 14, `references/egm.md`);
    - **goal check**: does it belong to this feature's goal, or is it another feature's work
      (tasks the user said to leave out stay out). Say when `progress.md` "Next", `tasks.md` and
      the user's last instructions disagree, and which you trust and why.
