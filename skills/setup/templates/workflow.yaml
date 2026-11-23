@@ -5,6 +5,15 @@
 test_command: "uv run pytest -q"
 # One test file or folder; {path} is replaced.
 test_command_one: "uv run pytest {path} -q"
+# How much of the suite runs per task (workflow rule 15). full = the whole suite at every task
+# (default). impacted = per task only the tests the change can affect; the whole suite once per
+# phase before the PR. Leave commented out for the default.
+# test_scope: impacted
+# Paths (globs) whose change always runs the full suite, even under impacted.
+# full_suite_triggers: [conftest.py, src/config.py]
+# Source path -> test globs always added to that task's impacted set.
+# impacted_test_map:
+#   app.py: ["tests/test_app*.py"]
 # Every tool command (python, test runner, scripts) goes through this prefix. "" for none.
 run_prefix: "uv run"
 # How dependencies are added (agents never use anything else).

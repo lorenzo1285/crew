@@ -242,6 +242,9 @@ Typical prompts during a run:
 |---|---|---|
 | `test_command` | full suite (lead before every commit; agents before reporting) | `uv run pytest -q` · `npm test` · `go test ./...` |
 | `test_command_one` | one file or folder, `{path}` replaced | `uv run pytest {path} -q` |
+| `test_scope` | `full` (default) or `impacted`: per task only the impacted tests, the full suite once per phase (rule 15) | `impacted` |
+| `full_suite_triggers` | paths whose change runs the full suite even under `impacted` | `[conftest.py, src/config.py]` |
+| `impacted_test_map` | source path -> test globs always added to the impacted set | `app.py: [tests/test_app*.py]` |
 | `run_prefix` | every tool command goes through it (`""` = none) | `uv run` |
 | `add_dependency` | the only way agents add packages | `uv add <package>` |
 | `main_branch` | PR target; never pushed to directly | `main` |

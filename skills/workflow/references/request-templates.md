@@ -13,6 +13,7 @@ Design refs: <research.md Rn, data-model.md §x, contracts/... section>
 Files to create/change: <paths>
 Example / mapping to follow: <path or table>   (required for dev-light)
 Tests: <test file path(s)>; must fail before the change, pass after
+Tests to run: <full suite | impacted files: new tests + existing files that import the changed modules + impacted_test_map entries>   (rule 15; omit when test_scope is full)
        (dev-tests: must fail today for the right reason; name the existing tests to copy)
 Out of scope: <anything nearby it must not touch>
 [Issue: #N — agent brief in the issue; bug fixes follow the diagnosing-bugs skill]
@@ -27,6 +28,7 @@ Feature folder: <feature>
 Worktree: <path>  Branch: <branch>  Base: <commit the dev agent detached to>
 Dev report: <worktree>/<feature>/agent-reports/<TASK_ID>-dev[-rN].md
 Requirements to verify: <FR/SC/scenarios>
+Tests to run: <full suite | the impacted files from the dev request, plus anything the diff touches that they miss>   (rule 15; omit when test_scope is full)
 [Re-review round: previous QA report at <feature>/agent-reports/<TASK_ID>-qa[-rN].md]
 ```
 

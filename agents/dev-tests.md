@@ -68,8 +68,9 @@ nothing else, and say in your report which finding each change addresses.
   must fail because the feature is missing (unexpected keyword argument, the module the task will
   add not found, a wrong value or a missing raise) — never because of an import error in your test,
   a fixture error or a path problem. Fix your test until that is true.
-- Then run the whole suite (`test_command`): the only new failures may be your tests; everything
-  that passed before must still pass.
+- Then run what the request's `Tests to run` says (the whole suite `test_command` when it says full
+  or is absent; otherwise the impacted files): the only new failures may be your tests; everything
+  that passed before must still pass. Say exactly what you ran.
 - **Pre-commit checks**: if `precommit_command` in the config is not empty, run it on the files
   you changed (`{files}` = those paths) before reporting, fix what it reports in your test files (auto-fixers may
   have changed files: check them), and put the result in your report. Never skip or disable a hook.
