@@ -61,8 +61,9 @@ nothing else, and say in your report which finding each change addresses.
 - **Bug-fix tasks** (the request names an issue or says "fix"): if the `diagnosing-bugs` skill is
   available, follow it — a red feedback loop with the issue's exact symptom first, minimise, ranked
   hypotheses, then the fix; put the confirmed cause in your report. Remove every debug log you added.
-- Run tests with `test_command_one` while working; before reporting, run the whole suite with
-  `test_command`.
+- Run tests with `test_command_one` while working; before reporting, run what the request's
+  `Tests to run` says: the whole suite (`test_command`) when it says full or is absent, otherwise
+  the impacted files with `test_command_one`. Say in your report exactly what you ran.
 - Every tool command goes through `run_prefix`; dependencies only via `add_dependency`.
 - **Pre-commit checks**: if `precommit_command` in the config is not empty, run it on the files
   you changed (`{files}` = those paths) before reporting, fix what it reports (auto-fixers may

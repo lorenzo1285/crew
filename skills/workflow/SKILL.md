@@ -21,6 +21,9 @@ of this plugin (or ask the user to). It names, among other things:
 |---|---|---|
 | `test_command` | full suite, run by you before every commit | `uv run pytest -q` |
 | `test_command_one` | one file or folder (`{path}`) | `uv run pytest {path} -q` |
+| `test_scope` | `full` (default): the full suite at every task; `impacted`: per task only the impacted tests, the full suite once per phase (rule 15) | `impacted` |
+| `full_suite_triggers` | paths (globs); a task that touches one runs the full suite even under `impacted` | `[conftest.py, src/config.py]` |
+| `impacted_test_map` | source path -> test globs always added to that task's impacted set | `app.py: [tests/test_app*.py]` |
 | `run_prefix` | every tool command goes through it (`""` = none) | `uv run` |
 | `main_branch` | the branch PRs go to | `main` |
 | `specs_dir` | where the Spec Kit feature folders live | `specs` |
@@ -111,8 +114,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
    - Every round's reports stay on disk under the rule 8 naming (`-dev-r2.md`, `-qa-r2.md`, …).
 
 7. **Commit gate — still needs the user.** The re-review loop runs unattended; committing does
-   not. Before committing a task: merge the worktree changes, run `<test_command>` yourself (never
-   trust an agent's "tests pass"), save the QA report to `<feature>/agent-reports/<TASK_ID>-qa.md`,
+   not. Before committing a task: merge the worktree changes, run the tests rule 15 requires for this task yourself (never
+   trust an agent's "tests pass"; with `test_scope: full` that is `<test_command>`), save the QA report to `<feature>/agent-reports/<TASK_ID>-qa.md`,
    mark the task `[X]` in `tasks.md`, update `<feature>/progress.md`, and get the user's OK.
    Agents never commit (a plugin hook blocks it).
    - **Pre-commit hook** (when the project has one): it runs on your `git commit`. If it fails, read
@@ -184,6 +187,24 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     phase's rule 1 ask) and drift (before release, or at handoff). EGM skills are user-only: write
     out the exact command for the user to type, wait, and record the gate on the **EGM** line of
     `progress.md`. Findings that change the spec, plan or tasks are written there (rule 10).
+
+15. **Test scope.** `test_scope` in the config says how much of the suite runs per task.
+    - **`full` (default, the old behavior):** `<test_command>` at every task: dev agents before
+      reporting, `qa`, and you at the commit gate.
+    - **`impacted`:** a long suite makes every task wait for tests that cannot be affected. Per task
+      the **impacted set** runs instead, with `<test_command_one>`: the task's new and changed tests,
+      every existing test file that imports or references a changed module (grep, or the graphify
+      graph if the project has one), and the `impacted_test_map` entries for the changed paths. `qa`
+      still does its mutant checks on the new tests.
+      - **Full-suite triggers.** A task that touches a path in `full_suite_triggers` (shared fixtures,
+        `conftest`, a widely used config module) runs `<test_command>` at that task, as under `full`.
+      - **Once per phase.** Before the phase's pull request is opened, run `<test_command>` in full
+        (you, or a `qa` pass if memory is short) and put the counts in `progress.md`; the project's CI
+        runs the full suite again on the PR. Do not open the PR on a red or unrun full suite.
+      - **Say what ran.** The request names the impacted files (`Tests to run`); the dev and `qa`
+        reports list what they ran, so a partial run is never read as a full pass. A task whose
+        impacted set cannot be told (a new module nobody imports yet) runs the full suite.
+      - The project's `CLAUDE.md` may override this rule (the project text wins).
 
 ## Request templates
 

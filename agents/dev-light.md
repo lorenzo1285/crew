@@ -48,7 +48,8 @@ If the request includes a QA report (previous FAIL), fix exactly its findings an
 - If you change an **existing** test's assertions, markers or tolerances, list every such change in
   your report with its justification.
 - Copy the pattern of the example exactly; do not invent new structure, keys or helpers.
-- Run `test_command_one` while working and `test_command` before reporting.
+- Run `test_command_one` while working; before reporting run what the request's `Tests to run`
+  says (the whole suite `test_command` when it says full or is absent). Say what you ran.
 - **Pre-commit checks**: if `precommit_command` in the config is not empty, run it on the files
   you changed (`{files}` = those paths) before reporting, fix what it reports (auto-fixers may
   have changed files: check them), and put the result in your report. Never skip or disable a hook.

@@ -32,8 +32,11 @@ folder, and — on a re-review round — your previous QA report.
 
 ## What you check
 
-1. **Tests**: in the given worktree run `test_command`. Record pass/fail counts and any failure
-   output. A task with failing tests is FAIL (a `[tests]` task: its new tests must fail, for the
+1. **Tests**: in the given worktree run what the request's `Tests to run` says (the whole suite
+   `test_command` when it says full or is absent; otherwise the impacted files with
+   `test_command_one`, and the whole suite if the diff touches a `full_suite_triggers` path or the
+   impacted set looks incomplete). State exactly what ran: a partial run is never reported as a full
+   pass. Record pass/fail counts and any failure output. A task with failing tests is FAIL (a `[tests]` task: its new tests must fail, for the
    reason the dev report states, and nothing else may break).
    **Pre-commit**: if `precommit_command` is set, run it on the files in `git diff <Base> --name-only`.
    A large file, a private key or a broken config file is **critical**; formatting/lint left
