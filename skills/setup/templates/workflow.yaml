@@ -57,4 +57,4 @@ known_facts: []
 #   design_before_specify: ask   # ask | always | never
 #   review_spec: true            # after /speckit-specify
 #   review_tasks: true           # after /speckit-tasks
-#   drift_report: release        # never | handoff | release
+#   drift_report: handoff        # never | handoff | release (handoff also covers release)

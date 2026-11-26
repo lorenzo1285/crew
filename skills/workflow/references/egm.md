@@ -19,7 +19,7 @@ egm:
   design_before_specify: ask   # ask | always | never
   review_spec: true            # gate 2
   review_tasks: true           # gate 3
-  drift_report: release        # never | handoff | release
+  drift_report: handoff        # never | handoff | release (handoff also covers release)
 ```
 
 No `egm:` block (or `egm: false`) = no gates; the workflow runs as without EGM. If the block is
@@ -32,7 +32,7 @@ there but `/plugin` does not list `egm` as enabled, say so once and continue wit
 | **1. Design** | Before `/speckit-specify` of a new feature. `ask`: only when it has real design decisions (several viable approaches, unclear requirements); `always`: every feature | `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` → `/egm:egm-review <draft path>` → `/egm:egm-resolve` | full `egm-review` (5 phases: zoom out, comprehension, design critique, zoom out, implementation readiness) |
 | **2. Spec review** | After `/speckit-specify` (and `/speckit-clarify` if run), before `/speckit-plan` | `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | catches YAGNI, reinvented code, undefined terms before the plan exists |
 | **3. Tasks review** | After `/speckit-tasks`, before the first phase's rule 1 ask | `/egm:egm-review-loop` with TargetFile `<feature>/tasks.md`, SemanticTarget `full file`, Reviewers `implementation_readiness`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <feature>/plan.md, <feature>/contracts/` | flags tasks that leave a design decision to the implementer — the cause of most "Decisions needed" stops in `dev-tests` |
-| **4. Drift** | `release`: before the feature branch is merged to `<main_branch>` / tagged; `handoff`: also at every session handoff | `/egm:egm-drift-report <feature>/` | lists where the spec, plan or contracts no longer match the code; the user decides which side to change |
+| **4. Drift** | `release`: before the feature branch is merged to `<main_branch>` / tagged; `handoff`: also at every session handoff, only if the documents or `<src_dir>` changed since the hash on the **EGM** line (`handoff` skill, step 5) | `/egm:egm-drift-report <feature>/` + "Check only spec.md, plan.md, data-model.md and contracts/ against the code in `<src_dir>`. Skip tasks.md, progress.md and agent-reports/. Write the report to `<feature>/drift/<date>_DRIFT_REPORT.md`." | lists where the spec, plan or contracts no longer match the code; the user decides which side to change (code intentional → update the document; design violated → a task) |
 
 Gate 1's approved `design_draft.md` is the description given to `/speckit-specify`. EGM has no
 task breakdown; Spec Kit still writes `plan.md` and `tasks.md`.

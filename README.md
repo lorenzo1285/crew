@@ -221,7 +221,8 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 "save everything, commit, push and clear"  # the lead runs the handoff: fresh session (claude-handoff) or /clear
 
 # release
-/egm:egm-drift-report <specs_dir>/<feature>/   # EGM gate 4 (optional): spec vs code before merging
+/egm:egm-drift-report <specs_dir>/<feature>/   # EGM gate 4 (optional): spec vs code; at every handoff when the docs or src changed
+                                               # (drift_report: handoff, the default), narrowed to spec/plan/data-model/contracts
 # then merge the feature branch to main (PR) and tag vX.Y.Z
 ```
 

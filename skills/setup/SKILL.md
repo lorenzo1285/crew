@@ -103,7 +103,7 @@ egm:
   design_before_specify: ask   # ask | always | never
   review_spec: true
   review_tasks: true
-  drift_report: release        # never | handoff | release
+  drift_report: handoff        # never | handoff | release (handoff also covers release)
 ```
 
 and let the user switch single gates off. If no, leave the block out.
