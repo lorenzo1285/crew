@@ -1,6 +1,6 @@
 # Progress: <NNN-feature>
 
-**Last updated**: <YYYY-MM-DD> · **Branch**: `<NNN-feature>` · Older "start here" notes live in git history
+**Last updated**: <YYYY-MM-DD> · **Branch**: `<NNN-feature>/phase-<N>` (workflow rule 18) · Older "start here" notes live in git history
 (`git log -p -- <specs_dir>/<NNN-feature>/progress.md`).
 
 ## Start here

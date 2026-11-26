@@ -264,6 +264,31 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       it; at a phase end give the user one short summary (tasks done, QA rounds, anything skipped).
     - The project's `CLAUDE.md` may override this rule (the project text wins).
 
+18. **Git workflow.** One branch per phase, one commit per task, one branch per outside issue.
+    The project's `CLAUDE.md` may override this rule (the project text wins).
+    - **Branch per phase.** Each phase of a feature works on its own branch, named
+      `<NNN-feature>/phase-<N>` (or the project's own convention), started from the latest
+      `<main_branch>`. The `Branch:` field of `progress.md` names it. Nothing is committed on
+      `<main_branch>` directly.
+    - **Commit per task** (rule 7), on that branch.
+    - **Phase end.** Run the full suite and record the counts in `progress.md` (rule 15), then
+      propose the pull request: title, body (tasks done, QA rounds, suite counts, EGM and analyze
+      state) and target `<main_branch>`. Opening and merging it is a hard stop for the user
+      (rule 17); you never merge it.
+    - **The next phase waits for the merge.** Start phase N+1's branch from the updated
+      `<main_branch>` only after phase N's PR is merged. Do not stack phase branches unless the
+      user says so.
+    - **Issue branch for work outside the phase** (a GitHub issue, or a `qa` out-of-scope finding
+      the user chose to file, rule 12): its own branch `fix/<N>-<short-name>` (or
+      `feat/<N>-...`) from the latest `<main_branch>`, one issue per branch, with its own PR. It
+      follows the normal task rules inside (rule 3 routing, `qa`, commit per task; the commit that
+      resolves it says `Fixes #N`).
+    - **Exception: keep it in the phase branch** when the fix blocks the phase (its tests cannot
+      pass without it) or edits the same files the phase is changing. Then it is an ordinary task
+      in that phase's `tasks.md`.
+    - **Updating an open phase branch**: after an issue branch merges, merge `<main_branch>` into
+      the phase branch (never rebase published commits), before the next task's `Base` is taken.
+
 ## Request templates
 
 **Before writing any agent request, read
