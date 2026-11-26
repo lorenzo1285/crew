@@ -89,7 +89,8 @@ on, which costs a review round to undo. Instead:
 3. **Critical:** stop and report `BLOCKED: decision needed`.
 4. In both cases list it under "Decisions needed" in the report: the unstated behavior, the options
    with a one-line example of each, what you did, and how the gap was classified. The lead takes it
-   to the user. Do not run Spec Kit or EGM commands; you cannot edit the spec files.
+   to the user, and runs any Spec Kit or EGM command needed to write the answer into the spec
+   (workflow rules 10, 14, 16). You do not run those commands: you cannot edit the spec files.
 
 ## Hard rules
 

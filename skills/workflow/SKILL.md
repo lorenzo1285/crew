@@ -186,9 +186,13 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
 14. **EGM gates.** If the config has an `egm:` block, read
     [`references/egm.md`](references/egm.md) and stop at each gate it turns on: design (before
     `/speckit-specify`), spec review (before `/speckit-plan`), tasks review (before the first
-    phase's rule 1 ask) and drift (before release, or at handoff). EGM skills are user-only: write
-    out the exact command for the user to type, wait, and record the gate on the **EGM** line of
-    `progress.md`. Findings that change the spec, plan or tasks are written there (rule 10).
+    phase's rule 1 ask) and drift (before release, or at handoff). **You run each gate yourself**
+    by launching the EGM reviewer agents the gate names (`egm:egm-synthesizer` coordinating the
+    reviewers, with the target file, reviewers and standards from `references/egm.md`), then record
+    the gate on the **EGM** line of `progress.md`. If those agents cannot be launched, or the gate
+    is a user-only skill you cannot call (e.g. brainstorm / resolve), write out the exact command
+    for the user to type and wait. Findings that change the spec, plan or tasks are written there
+    (rule 10); one that changes what the feature means goes to the user first.
 
 15. **Test scope.** `test_scope` in the config says how much of the suite runs per task.
     - **`full` (default, the old behavior):** `<test_command>` at every task: dev agents before
@@ -207,6 +211,17 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
         reports list what they ran, so a partial run is never read as a full pass. A task whose
         impacted set cannot be told (a new module nobody imports yet) runs the full suite.
       - The project's `CLAUDE.md` may override this rule (the project text wins).
+
+16. **Spec Kit commands are the lead's to run.** Agents never run them (they cannot edit
+    `spec.md`, `plan.md` or `tasks.md`, and cannot ask the user). You run them at these points:
+    - **`/speckit-analyze` before each phase's first dispatch** (before the rule 1 ask). Fix a
+      spec / plan / tasks mismatch in those files yourself, never through an agent. A fix that
+      changes what the feature means goes to the user first (rule 10).
+    - **`/speckit-clarify`** when an agent's "Decisions needed" is not answered by the spec and the
+      user has answered it: write the answer into the spec through the command, not only in chat.
+    - If a command cannot be called as a skill, open its file in the project (`.claude/skills/` or
+      `.claude/commands/`) and follow it; if it is still not runnable, tell the user the exact
+      command to type.
 
 ## Request templates
 
