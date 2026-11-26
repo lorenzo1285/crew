@@ -197,7 +197,8 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 /crew:retake                        # where work stopped, due EGM gates, pending tasks, proposed next task
 
 # new feature: one command runs all the lines below in order (`/crew:feature <idea>`);
-# it stops where only you can act (the user-only /egm: commands) and resumes where it stopped
+# the lead runs every command itself (you type none of them); it asks you only what the
+# commands ask, and resumes where it stopped
 /crew:feature <idea>
 # what it runs, for reference:
 /speckit-constitution                      # step 0: only if the constitution is missing or still the template
@@ -228,8 +229,10 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 ```
 
 The `/egm:` gates are part of the workflow (the `egm` plugin is required, `setup` R14); the
-lead stops at each gate and writes out the exact command, with the parameters filled in
-(`skills/workflow/references/egm.md`). EGM skills are user-only, so you type them.
+lead runs each gate itself with the parameters filled in (`skills/workflow/references/egm.md`).
+EGM's slash skills are marked user-only, so the lead follows their installed files by hand and
+launches the reviewers as subagents; you only answer the questions the commands ask. The command
+lines above show what runs, not what you type.
 
 Next session: with `claude-handoff` it is already running in the background (`claude agents` to
 open it); otherwise start with `/crew:retake`, or open `<feature>/progress.md`, whose

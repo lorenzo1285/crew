@@ -4,13 +4,21 @@ Required document reviews with [EGM](https://github.com/google/elephant-goldfish
 Elephant-Goldfish Model, a separate plugin). EGM reviews **documents** with fresh-context reviewer
 agents; `qa` reviews **code** against those documents. They complement each other.
 
-**You run the review gates yourself.** EGM's slash skills are user-only
-(`disable-model-invocation: true`), but its reviewers are agents you can launch: use
-`egm:egm-synthesizer` to coordinate the reviewers a gate names (the table's "Reviewers", "Standards"
-and "GoldfishContext" columns are its inputs), then show the user the findings. Where you cannot
-(the interactive steps, `brainstorm` and `resolve`, or the agents are not available), stop, tell the
-user why the gate is here, and write out the exact command (the table's third column) for them to
-type. EGM is part of the workflow, not an option: **gates 2, 2b, 3 and 4 always run**, and gate 1 runs
+**You run every gate yourself; the user types no EGM command.** EGM's slash skills are marked
+user-only (`disable-model-invocation: true`), so you cannot call them with the Skill tool. Instead
+you run them by hand from their files, which is how `/crew:feature` gives the user one command:
+- **Read the installed file, every time.** Open
+  `~/.claude/plugins/cache/egm/egm/<latest version>/skills/<command>/SKILL.md` (and that plugin's
+  `docs/claude.md`, which the skill tells you to read first) and carry out its steps exactly as
+  written. Never work from memory: EGM updates change them.
+- **Reviews:** launch the reviewers the file names as fresh-context agents (`egm:egm-synthesizer`
+  coordinating them; the table's "Reviewers", "Standards" and "GoldfishContext" columns are its
+  inputs), then show the user the findings and apply the approved fixes yourself.
+- **Interactive steps** (`brainstorm`, `draft`, `resolve`): the skill's questions are put to the user
+  in this conversation, one at a time; you write the files from the answers.
+- **Only stop** when the EGM plugin or the command's file cannot be found or opened: say what is
+  missing and how to install it (`setup` R14). Do not fall back to asking the user to type a
+  command. EGM is part of the workflow, not an option: **gates 2, 2b, 3 and 4 always run**, and gate 1 runs
 for every feature that needs a design. You skip a gate only when the user says so for that feature
 (recorded ⏭ with the reason), never because of the config.
 
@@ -30,7 +38,7 @@ values above. If `/plugin` does not list `egm` as enabled, **stop**: tell the us
 
 ## The gates
 
-| Gate | When you stop | Command you write out for the user | Reviewers / standard |
+| Gate | When it runs | Command you run (by hand from its file) | Reviewers / standard |
 |---|---|---|---|
 | **1. Design** | Before `/speckit-specify` of a new feature. `ask`: only when it has real design decisions (several viable approaches, unclear requirements); `always`: every feature | `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` → `/egm:egm-review <draft path>` → `/egm:egm-resolve` | full `egm-review` (5 phases: zoom out, comprehension, design critique, zoom out, implementation readiness) |
 | **2. Spec review** | After `/speckit-specify` (and `/speckit-clarify` if run), before `/speckit-plan` | `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | catches YAGNI, reinvented code, undefined terms before the plan exists |

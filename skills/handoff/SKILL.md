@@ -35,10 +35,12 @@ without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<ma
      `git log -1 --format=%h -- <feature>/spec.md <feature>/plan.md <feature>/data-model.md <feature>/contracts/ <src_dir>`
      and compare it with the hash on the **drift** part of the **EGM** line of `progress.md`. Same
      hash = skip, and say so.
-   - **Otherwise write out for the user to type** (the skill is user-only), narrowed to the design
-     documents: `/egm:egm-drift-report <feature>/` followed by "Check only spec.md, plan.md,
+   - **Otherwise run it yourself** (the skill is user-only, so follow the installed
+     `egm-drift-report` SKILL.md by hand, as in `references/egm.md`), narrowed to the design
+     documents: `/egm:egm-drift-report <feature>/` with the instruction "Check only spec.md, plan.md,
      data-model.md and contracts/ against the code in <src_dir>. Skip tasks.md, progress.md and
-     agent-reports/. Write the report to <feature>/drift/<date>_DRIFT_REPORT.md."
+     agent-reports/. Write the report to <feature>/drift/<date>_DRIFT_REPORT.md." The user types
+     nothing.
    - **After it runs**, if the report landed elsewhere move it to `<feature>/drift/`; record
      `drift ✅ (<hash>)` on the **EGM** line (⏭ with the reason if the user skips); commit the report
      and the `progress.md` change with the other handoff changes. List each finding for the user:

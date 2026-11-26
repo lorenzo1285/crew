@@ -214,9 +214,9 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     config key turns a gate off. If the `egm` plugin is not enabled, stop and say so. **You run each gate yourself**
     by launching the EGM reviewer agents the gate names (`egm:egm-synthesizer` coordinating the
     reviewers, with the target file, reviewers and standards from `references/egm.md`), then record
-    the gate on the **EGM** line of `progress.md`. If those agents cannot be launched, or the gate
-    is a user-only skill you cannot call (e.g. brainstorm / resolve), write out the exact command
-    for the user to type and wait. Findings that change the spec, plan or tasks are written there
+    the gate on the **EGM** line of `progress.md`. EGM's slash skills are user-only, so you run
+    them by hand from their installed files, never from memory, and the user types none of them
+    (`references/egm.md`); only a missing plugin or file stops you. Findings that change the spec, plan or tasks are written there
     (rule 10); one that changes what the feature means goes to the user first.
 
 15. **Test scope.** `test_scope` in the config says how much of the suite runs per task.
@@ -254,8 +254,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     - **`/speckit-clarify`** when an agent's "Decisions needed" is not answered by the spec and the
       user has answered it: write the answer into the spec through the command, not only in chat.
     - If a command cannot be called as a skill, open its file in the project (`.claude/skills/` or
-      `.claude/commands/`) and follow it; if it is still not runnable, tell the user the exact
-      command to type.
+      `.claude/commands/`) and follow it exactly, reading the current file each time; the user
+      types none of them. Only if the file cannot be found, tell the user what is missing.
 
 17. **Autonomy.** `autonomy` in the config: `gated` (default) or `auto`.
     - **`auto` skips exactly two OKs**: the rule 1 ask (state the plan in one line, then dispatch)

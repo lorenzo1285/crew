@@ -72,8 +72,8 @@ Next free task IDs, in a phase named `Issue #N: <summary>` at the end (before Po
 
 ### Route B — `/speckit-specify` from the brief
 
-`/speckit-specify` is a Spec Kit command the user types (or the lead runs it if the session allows
-skills to be invoked). Its input is built from the brief:
+`/speckit-specify` is a Spec Kit command the lead runs (workflow rule 16; the user types nothing).
+Its input is built from the brief:
 
 | Agent brief | Spec Kit spec |
 |---|---|
