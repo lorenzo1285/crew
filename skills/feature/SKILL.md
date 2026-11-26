@@ -32,7 +32,7 @@ a finished step unless its document changed substantially (`egm.md` re-open rule
 | 3 | `/speckit-clarify` | you | the spec has open questions or `[NEEDS CLARIFICATION]` markers; otherwise skip and say so |
 | 4 | **EGM gate 2, spec review**: `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | `review_spec: true` |
 | 5 | `/speckit-plan` → `plan.md`, `research.md`, `data-model.md`, `contracts/`; then check the plan against the constitution (Spec Kit's "Constitution Check"): a violation is fixed in the plan or, if it is deliberate, recorded with its reason, never ignored | you | always |
-| 6 | `/speckit-tasks` → `tasks.md`, then propose the `[light]` / `[tests]` tags (rule 3) and keep Spec Kit's `[P]` marks (rule 4) | you | always |
+| 6 | `/speckit-tasks` → `tasks.md`, then propose the `[light]` / `[tests]` tags (rule 3) and keep Spec Kit's `[P]` marks (rule 4). **Give every phase its goal** (rule 1): under each phase heading write **Goal**, **Covers** (FR / SC) and **Done when**. A user-story phase copies them from its story in `spec.md`; a setup / foundational phase gets a proposed goal that the user approves. A story with no phase, or a task that serves no story, is a finding to fix in `tasks.md` | you | always |
 | 7 | **EGM gate 3, tasks review**: `/egm:egm-review-loop` with TargetFile `<feature>/tasks.md`, SemanticTarget `full file`, Reviewers `implementation_readiness`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <feature>/plan.md, <feature>/contracts/` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | `review_tasks: true` |
 | 8 | `/speckit-analyze` (rule 16: critical/high findings block, medium/low are listed; a conflict with the constitution is always critical) | you | always, after gate 3 |
 | 9 | **Branch and hand over** (below) | you | always |
@@ -69,7 +69,8 @@ command's file and follow it; as a last resort write the exact command for the u
 2. **Commit the documents** (`spec.md`, `plan.md`, `tasks.md`, `progress.md` and what Spec Kit wrote
    next to them) as one commit: `<NNN-feature>: spec, plan and tasks`. Under `gated` get the user's
    OK first; under `auto` commit.
-3. **Report in at most 10 lines**: the feature folder, the branch, which gates ran / were skipped,
+3. **Report in at most 10 lines**: the feature folder, the branch, the phase 1 goal (also on the
+   **Goal** line of `progress.md`), which gates ran / were skipped,
    the analyze result, the task routing proposal (how many `dev`, `dev-light`, `dev-tests`, lead-only),
    and the **Run** line: `/speckit-implement <first task>`.
 4. **Stop.** Implementation starts only when the user runs `/speckit-implement` (rule 1 still asks

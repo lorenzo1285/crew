@@ -7,6 +7,7 @@ Used by the lead (`../SKILL.md`) for every agent request it sends.
 ```
 Task: <TASK_ID> — <task text from tasks.md>
 Feature folder: <feature>
+Phase goal: <one line from the phase heading in tasks.md: why this task exists>
 Base: <commit>   (lead's local HEAD; the agent detaches here first)
 Requirements: <FR-xxx, SC-xxx, User Story N scenarios k..m> (read them in spec.md)
 Design refs: <research.md Rn, data-model.md §x, contracts/... section>   (dev-light does not read contracts/ on its own: if a file it touches is contract-governed, name the contract file here)
@@ -26,6 +27,7 @@ Out of scope: <anything nearby it must not touch>
 ```
 Task: <TASK_ID> — <task text>
 Feature folder: <feature>
+Phase goal: <same line as in the dev request>
 Worktree: <path>  Branch: <branch>  Base: <commit the dev agent detached to>
 Dev report: <worktree>/<feature>/agent-reports/<TASK_ID>-dev[-rN].md
 Requirements to verify: <FR/SC/scenarios>

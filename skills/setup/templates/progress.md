@@ -6,6 +6,7 @@
 ## Start here
 
 **Run:** `/speckit-implement <next task>` · **Follow:** `crew:workflow` skill (settings in `.claude/workflow.yaml`)
+**Goal (phase <N>):** <the phase goal from tasks.md: Goal · Covers FR/SC · Done when> (workflow rule 1)
 **In flight:** none.
 **EGM:** design — · spec — · tasks — · drift — (only with `egm:` in the config; ✅ done, ⏳ due, ⏭ skipped)
 **Analyze:** — (last `/speckit-analyze`: `phase <N> ✅ (<short hash of the last commit touching spec.md, plan.md or tasks.md>)`; rule 16)

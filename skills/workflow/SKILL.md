@@ -65,6 +65,13 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
    agent and wait for approval (under `autonomy: auto`, rule 17: state the plan in one line and
    go on). Every question to the user says where it comes from, what the
    answer changes and gives a small concrete example, then the options. One question at a time.
+   - **Every phase has a goal before its first dispatch.** The phase heading in `tasks.md` carries
+     three lines: **Goal** (what is true when the phase is done), **Covers** (the FR / SC items it
+     makes true) and **Done when** (one check you can run or see). For a user-story phase copy them
+     from the story in `spec.md` (its outcome, its FRs / SCs, its independent test or acceptance
+     scenarios): do not write a new goal. For a phase with no story (setup, foundational), propose
+     one (what the later phases depend on) and get the user's OK. No goal, no dispatch. Name the
+     goal in the ask and put it on the **Goal** line of `progress.md`.
 
 2. **Foundation stays with the lead.** Tasks every other task depends on, or that need decisions
    made in conversation, are done in the main session, not by agents.
@@ -273,9 +280,14 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       `<main_branch>`. The `Branch:` field of `progress.md` names it. Nothing is committed on
       `<main_branch>` directly.
     - **Commit per task** (rule 7), on that branch.
-    - **Phase end.** Run the full suite and record the counts in `progress.md` (rule 15), then
-      propose the pull request: title, body (tasks done, QA rounds, suite counts, EGM and analyze
-      state) and target `<main_branch>`. Opening and merging it is a hard stop for the user
+    - **Phase end.** Run the full suite and record the counts in `progress.md` (rule 15). Then
+      **check the phase goal**: run or verify the **Done when** item, and list each **Covers** item
+      as met and tested / in progress / not started, with any work that matched no task of the
+      phase (drift). Show this to the user. A **Covers** item "not started" or a failed **Done
+      when** means the phase is not finished: say so, and do not propose the PR until the user
+      decides (finish it, or move the item to a later phase in `tasks.md`). Then
+      propose the pull request: title, body (goal, tasks done, QA rounds, suite counts, goal check,
+      EGM and analyze state) and target `<main_branch>`. Opening and merging it is a hard stop for the user
       (rule 17); you never merge it.
     - **The next phase waits for the merge.** Start phase N+1's branch from the updated
       `<main_branch>` only after phase N's PR is merged. Do not stack phase branches unless the

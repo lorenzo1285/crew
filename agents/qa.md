@@ -85,6 +85,10 @@ folder, and — on a re-review round — your previous QA report.
 6. **Migration / refactor tasks**: a "same input, same answer" test exists and compares the detailed
    results (per item, per failed row), not just overall success.
 7. **Scope**: files changed outside the task; `git commit`/`push` done by the dev agent (not allowed).
+   Also **unrequested behavior**: code inside the right files that serves neither the request's
+   `Phase goal` nor a cited requirement (an extra option, a public function nobody asked for,
+   speculative flexibility). A new option or public interface is **major**; other additions are
+   **minor**.
 8. **Out-of-scope discoveries**: a pre-existing bug or problem you notice while reading the code or
    diff, but that the dev agent did not introduce and the task did not ask about. Report it (see
    below); do not fold it into this task's verdict and do not suggest the dev agent fix it — that
