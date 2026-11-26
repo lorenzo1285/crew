@@ -45,7 +45,7 @@ config values.
   `/crew:feature <idea>` runs this whole sequence, with the EGM gates and `/speckit-analyze`, in
   one command (`skills/feature`).
   - **EGM gates** (required, rule 14): EGM (google/elephant-goldfish-model,
-    a separate plugin) reviews the documents at four points — design before `/speckit-specify`,
+    a separate plugin) reviews the documents at five points — design before `/speckit-specify`, `plan.md`,
     `spec.md`, `tasks.md`, and drift before release. Its reviewed `design_draft.md` is the input
     to `/speckit-specify`; Spec Kit still writes `plan.md` and `tasks.md`.
 - **GitHub issues** (projects that receive them): the user runs `/triage` (mattpocock/skills) to
@@ -209,7 +209,7 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     agent is launched. It is the counterpart of rule 11 (`handoff` ends a session, `retake` starts one).
 14. **EGM gates (required).** Read [`references/egm.md`](references/egm.md) and stop at each gate:
     design (before `/speckit-specify`, for a feature that needs one), spec review (before
-    `/speckit-plan`), tasks review (before the first phase's rule 1 ask) and drift (at handoff, or
+    `/speckit-plan`), plan review (gate 2b, before `/speckit-tasks`), tasks review (before the first phase's rule 1 ask) and drift (at handoff, or
     before release). Only the user can skip a gate, for one feature, recorded ⏭ with the reason; no
     config key turns a gate off. If the `egm` plugin is not enabled, stop and say so. **You run each gate yourself**
     by launching the EGM reviewer agents the gate names (`egm:egm-synthesizer` coordinating the

@@ -91,8 +91,8 @@ Its `## Agent skills` block and this plugin's workflow line live side by side in
 
 ## 8. EGM gates (required)
 
-EGM reviews documents with fresh-context reviewers at four points: design before
-`/speckit-specify`, `spec.md`, `tasks.md`, and drift at handoff or release (`workflow` rule 14,
+EGM reviews documents with fresh-context reviewers at five points: design before
+`/speckit-specify`, `spec.md`, `plan.md`, `tasks.md`, and drift at handoff or release (`workflow` rule 14,
 `skills/workflow/references/egm.md`). Explain it with one example ("gate 3 flags a task like
 'write failing tests for X' that never says which error X raises, before an agent starts on it")
 and mention that each review starts several agents. The gates are part of the workflow, so R14

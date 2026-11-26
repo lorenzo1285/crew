@@ -10,7 +10,7 @@ agents; `qa` reviews **code** against those documents. They complement each othe
 and "GoldfishContext" columns are its inputs), then show the user the findings. Where you cannot
 (the interactive steps, `brainstorm` and `resolve`, or the agents are not available), stop, tell the
 user why the gate is here, and write out the exact command (the table's third column) for them to
-type. EGM is part of the workflow, not an option: **gates 2, 3 and 4 always run**, and gate 1 runs
+type. EGM is part of the workflow, not an option: **gates 2, 2b, 3 and 4 always run**, and gate 1 runs
 for every feature that needs a design. You skip a gate only when the user says so for that feature
 (recorded ⏭ with the reason), never because of the config.
 
@@ -34,6 +34,7 @@ values above. If `/plugin` does not list `egm` as enabled, **stop**: tell the us
 |---|---|---|---|
 | **1. Design** | Before `/speckit-specify` of a new feature. `ask`: only when it has real design decisions (several viable approaches, unclear requirements); `always`: every feature | `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` → `/egm:egm-review <draft path>` → `/egm:egm-resolve` | full `egm-review` (5 phases: zoom out, comprehension, design critique, zoom out, implementation readiness) |
 | **2. Spec review** | After `/speckit-specify` (and `/speckit-clarify` if run), before `/speckit-plan` | `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | catches YAGNI, reinvented code, undefined terms before the plan exists |
+| **2b. Plan review** | After `/speckit-plan`, before `/speckit-tasks` | `/egm:egm-review-loop` with TargetFile `<feature>/plan.md`, SemanticTarget `full file`, Reviewers `implementation_readiness, codebase_details`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <constitution>, <src_dir>` | catches a plan that cannot be built as written, or that rebuilds what the code already has, before the tasks are written from it. EGM's own review-loop recommends exactly these reviewers for implementation plans; `codebase_details` has no standard of its own here (unconfirmed whether the loop needs one: check the first run) |
 | **3. Tasks review** | After `/speckit-tasks`, before the first phase's rule 1 ask | `/egm:egm-review-loop` with TargetFile `<feature>/tasks.md`, SemanticTarget `full file`, Reviewers `implementation_readiness`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <feature>/plan.md, <feature>/contracts/` | flags tasks that leave a design decision to the implementer — the cause of most "Decisions needed" stops in `dev-tests` |
 | **4. Drift** | `release`: before the feature branch is merged to `<main_branch>` / tagged; `handoff`: also at every session handoff, only if the documents or `<src_dir>` changed since the hash on the **EGM** line (`handoff` skill, step 5) | `/egm:egm-drift-report <feature>/` + "Check only spec.md, plan.md, data-model.md and contracts/ against the code in `<src_dir>`. Skip tasks.md, progress.md and agent-reports/. Write the report to `<feature>/drift/<date>_DRIFT_REPORT.md`." | lists where the spec, plan or contracts no longer match the code; the user decides which side to change (code intentional → update the document; design violated → a task) |
 
@@ -50,7 +51,7 @@ before it.
 - The user applies (or rejects) the findings in EGM's own resolve step. If a finding changes the
   spec, plan or tasks, it is written there, never only in chat (rule 10: the spec decides).
 - Record the gate in `progress.md` "Start here", line **EGM**:
-  `EGM: design ✅ (2026-11-20) · spec ✅ · tasks ⏳ · drift —` (✅ done, ⏳ due, — off/not yet,
+  `EGM: design ✅ (2026-11-20) · spec ✅ · plan ✅ · tasks ⏳ · drift —` (✅ done, ⏳ due, — off/not yet,
   ⏭ skipped by the user with the reason).
 - A gate re-opens when its document changes substantially (a new user story, a re-run of
   `/speckit-tasks`): mark it ⏳ again and mention it at the next rule 1 ask.

@@ -209,6 +209,7 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 /speckit-clarify                           # optional: tighten the spec
 /egm:egm-review-loop                       # EGM gate 2 (required): spec.md, zoom out + comprehension
 /speckit-plan                              # plan.md, research.md, data-model.md, contracts/
+/egm:egm-review-loop                       # EGM gate 2b (required): plan.md, implementation readiness + codebase details
 /speckit-tasks                             # tasks.md, tag tasks [light] / [tests] where it fits
 /egm:egm-review-loop                       # EGM gate 3 (required): tasks.md, implementation readiness
 /speckit-analyze                           # cross-check spec / plan / tasks once
@@ -337,7 +338,7 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
   - Skills — <https://code.claude.com/docs/en/skills>
 - `npx skills` CLI — <https://github.com/vercel-labs/skills>
 - `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff`, `triage`, `setup-matt-pocock-skills` skills — <https://github.com/mattpocock/skills> (`triage`: <https://www.skills.sh/mattpocock/skills/triage>) (`claude-handoff`: <https://www.skills.sh/mattpocock/skills/claude-handoff>)
-- EGM (required document-review gates: design before `/speckit-specify`, `spec.md`, `tasks.md`,
+- EGM (required document-review gates: design before `/speckit-specify`, `spec.md`, `plan.md`, `tasks.md`,
   drift at handoff or release; `egm:` in `.claude/workflow.yaml`, workflow rule 14,
   `skills/workflow/references/egm.md`) — <https://github.com/google/elephant-goldfish-model>
   (separate plugin: `claude plugin marketplace add google/elephant-goldfish-model` then

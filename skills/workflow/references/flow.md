@@ -8,7 +8,9 @@ flowchart TD
     EG -- no --> SP
     EG1 --> SP["/speckit-specify — spec.md"]
     SP --> G2["EGM gate 2 — spec review<br/>/egm:egm-review-loop spec.md"]
-    G2 --> PT["/speckit-plan → /speckit-tasks — tasks.md"]
+    G2 --> PL["/speckit-plan — plan.md"]
+    PL --> G2B["EGM gate 2b — plan review<br/>/egm:egm-review-loop plan.md"]
+    G2B --> PT["/speckit-tasks — tasks.md"]
     PT --> G3["EGM gate 3 — tasks review<br/>/egm:egm-review-loop tasks.md"]
     G3 --> A([Task from tasks.md])
     A --> B{Foundational, needs decisions<br/>in conversation, or trivial?}
