@@ -173,6 +173,10 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     surface-adjacent-bugs pattern) and let them choose: fix it in-scope now (as its own task, or
     folded into this one if the user says so), file it separately, or ignore it. Do not send it to
     the dev agent on your own judgment.
+    - **`spec-gap` findings** (the spec is silent or the spec and plan contradict each other) are
+      also yours, never the dev agent's. Treat them like a "Decisions needed": check the spec first
+      (rule 10), else ask the user, then write the answer into the spec (rule 16 `/speckit-clarify`)
+      and send it to the agent as a "User decisions" line if code or tests must change.
     - **If "file it" and the project tracks GitHub issues**: suggest the user open an issue and run
       `/triage` on it (mattpocock/skills). The lead never files the issue or runs `/triage` itself —
       both are the user's action (`triage` is `disable-model-invocation: true`; no model can call
