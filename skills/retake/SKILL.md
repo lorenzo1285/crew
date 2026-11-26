@@ -45,6 +45,10 @@ Run the steps in order. Independent reads go in one parallel batch.
    - **EGM gates**: if the config has an `egm:` block, read the **EGM** line of `progress.md`
      and list any gate that is due (⏳) before the next task, with the command for the user
      (`workflow` rule 14, `references/egm.md`);
+   - **Analyze**: read the **Analyze** line of `progress.md` (an older file may not have it: treat
+     that as "never run"). If the hash there differs from
+     `git log -1 --format=%h -- <feature>/spec.md <feature>/plan.md <feature>/tasks.md`, say
+     `/speckit-analyze` is due before the next phase's first dispatch (`workflow` rule 16);
    - **goal check**: does it belong to this feature's goal, or is it another feature's work
      (tasks the user said to leave out stay out). Say when `progress.md` "Next", `tasks.md` and
      the user's last instructions disagree, and which you trust and why.

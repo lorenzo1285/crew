@@ -218,9 +218,18 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
 
 16. **Spec Kit commands are the lead's to run.** Agents never run them (they cannot edit
     `spec.md`, `plan.md` or `tasks.md`, and cannot ask the user). You run them at these points:
-    - **`/speckit-analyze` before each phase's first dispatch** (before the rule 1 ask). Fix a
-      spec / plan / tasks mismatch in those files yourself, never through an agent. A fix that
-      changes what the feature means goes to the user first (rule 10).
+    - **`/speckit-analyze` before each phase's first dispatch** (before the rule 1 ask), but only
+      when `spec.md`, `plan.md` or `tasks.md` changed since the last run: the **Analyze** line of
+      `progress.md` holds the short hash of the last commit that touched them
+      (`git log -1 --format=%h -- <feature>/spec.md <feature>/plan.md <feature>/tasks.md`); same
+      hash = skip, and say so. Record the run there (`phase <N> ✅ (<hash>)`).
+      - **After EGM gate 3** (rule 14): gate 3 can change `tasks.md`, so analyze checks the final
+        documents, not ones about to change.
+      - **Critical or high findings block the phase** until fixed. Fix a spec / plan / tasks
+        mismatch in those files yourself, never through an agent. A fix that changes what the
+        feature means goes to the user first (rule 10).
+      - **Medium and low findings do not block**: list them at the rule 1 ask and let the user decide.
+      - Run it once per phase start, not again after each fix.
     - **`/speckit-clarify`** when an agent's "Decisions needed" is not answered by the spec and the
       user has answered it: write the answer into the spec through the command, not only in chat.
     - If a command cannot be called as a skill, open its file in the project (`.claude/skills/` or

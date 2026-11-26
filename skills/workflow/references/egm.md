@@ -37,6 +37,11 @@ there but `/plugin` does not list `egm` as enabled, say so once and continue wit
 Gate 1's approved `design_draft.md` is the description given to `/speckit-specify`. EGM has no
 task breakdown; Spec Kit still writes `plan.md` and `tasks.md`.
 
+## Order with `/speckit-analyze`
+
+Gate 3 can change `tasks.md`, so `/speckit-analyze` (workflow rule 16) runs **after** gate 3, never
+before it.
+
 ## After a gate
 
 - The user applies (or rejects) the findings in EGM's own resolve step. If a finding changes the

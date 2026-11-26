@@ -8,6 +8,7 @@
 **Run:** `/speckit-implement <next task>` · **Follow:** `crew:workflow` skill (settings in `.claude/workflow.yaml`)
 **In flight:** none.
 **EGM:** design — · spec — · tasks — · drift — (only with `egm:` in the config; ✅ done, ⏳ due, ⏭ skipped)
+**Analyze:** — (last `/speckit-analyze`: `phase <N> ✅ (<short hash of the last commit touching spec.md, plan.md or tasks.md>)`; rule 16)
 **Suite now:** <N passed, M skipped> (`<test_command>`, ~<time>).
 **Next:** <T0xx → T0yy → …>
 **Decisions (user, <date>):** <one line per decision made during a task, with where it was written in the spec>
