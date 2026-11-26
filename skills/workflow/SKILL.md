@@ -90,6 +90,13 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
 
 4. **At most `<max_parallel_agents>` agents at once.** More only for truly independent tasks
    (different files), and still prefer fewer.
+   - **Use Spec Kit's `[P]` marker.** `/speckit-tasks` marks parallel-safe tasks with `[P]`: tasks
+     marked `[P]` in the same phase may run together; tasks without it run one at a time, in order.
+   - **Check the files first.** `[P]` means no logical dependency, not no shared file. Before
+     dispatching, compare the files each request names: two `[P]` tasks that touch the same file
+     run one after the other (two worktrees editing one file conflict at merge).
+   - **No `[P]` markers** (older or hand-written `tasks.md`): use your own judgment as above.
+   - `[P]` only says *when* a task may run; routing (rule 3) still decides *which agent* does it.
 
 5. **Tests before implementation** for key features: `tasks.md` keeps "write tests from the
    acceptance scenarios" as its own task before "implement"; `qa` checks the tests would fail
