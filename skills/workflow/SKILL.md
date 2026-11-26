@@ -33,6 +33,7 @@ of this plugin (or ask the user to). It names, among other things:
 | `precommit_command` | fast checks on changed files (`{files}`); `""` = none | `pre-commit run --files {files}` |
 | `max_parallel_agents` | agents running at once | `3` |
 | `max_fix_rounds` | QA FAIL rounds before you stop and ask the user | `3` |
+| `autonomy` | `gated` (default; missing = `gated`): you ask at rules 1 and 7. `auto`: you skip those two OKs, still stopping on the hard stops of rule 17 | `auto` |
 
 Below, `<feature>` is the active feature folder (`<specs_dir>/<NNN-name>/`, the one the
 active plan in `CLAUDE.md` points to), and `<test_command>` and the other placeholders are the
@@ -59,7 +60,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
 ## Rules
 
 1. **Ask first.** Before launching agents for a phase, tell the user which tasks go to which
-   agent and wait for approval. Every question to the user says where it comes from, what the
+   agent and wait for approval (under `autonomy: auto`, rule 17: state the plan in one line and
+   go on). Every question to the user says where it comes from, what the
    answer changes and gives a small concrete example, then the options. One question at a time.
 
 2. **Foundation stays with the lead.** Tasks every other task depends on, or that need decisions
@@ -115,10 +117,12 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
      does not state goes to the user.
    - Every round's reports stay on disk under the rule 8 naming (`-dev-r2.md`, `-qa-r2.md`, …).
 
-7. **Commit gate — still needs the user.** The re-review loop runs unattended; committing does
-   not. Before committing a task: merge the worktree changes, run the tests rule 15 requires for this task yourself (never
+7. **Commit gate — needs the user under `autonomy: gated`.** The re-review loop runs unattended;
+   under `gated` committing does not. Under `auto` (rule 17) you do every step below except
+   waiting for the OK: commit locally once `qa` has passed and your own test run is green.
+   Before committing a task: merge the worktree changes, run the tests rule 15 requires for this task yourself (never
    trust an agent's "tests pass"; with `test_scope: full` that is `<test_command>`), save the QA report to `<feature>/agent-reports/<TASK_ID>-qa.md`,
-   mark the task `[X]` in `tasks.md`, update `<feature>/progress.md`, and get the user's OK.
+   mark the task `[X]` in `tasks.md`, update `<feature>/progress.md`, and (under `gated`) get the user's OK.
    Agents never commit (a plugin hook blocks it).
    - **Pre-commit hook** (when the project has one): it runs on your `git commit`. If it fails, read
      why; if an auto-fixer changed files, check the change, re-stage and commit again. A real
@@ -235,6 +239,23 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     - If a command cannot be called as a skill, open its file in the project (`.claude/skills/` or
       `.claude/commands/`) and follow it; if it is still not runnable, tell the user the exact
       command to type.
+
+17. **Autonomy.** `autonomy` in the config: `gated` (default) or `auto`.
+    - **`auto` skips exactly two OKs**: the rule 1 ask (state the plan in one line, then dispatch)
+      and the rule 7 commit OK (commit locally once `qa` has passed and your own test run is
+      green). Everything else in the rules still applies, including the QA loop, pre-commit
+      checks and `progress.md` in the same commit.
+    - **Hard stops, in both modes. Stop and bring it to the user when:**
+      1. the spec is silent on a product question (a "Decisions needed" the spec does not answer,
+         or `BLOCKED: decision needed`), or a fix would change what the feature means;
+      2. `qa` reports an `out-of-scope` or `spec-gap` finding (rule 12);
+      3. `<max_fix_rounds>` is reached (rule 6);
+      4. the action is outward-facing or hard to reverse: opening or updating a PR, posting to
+         GitHub, `git push`, force-push, anything on `<main_branch>`. (Handoff, rule 11, is the
+         user asking for the push.)
+    - **Under `auto`, say what you did.** Each commit's message and `progress.md` already record
+      it; at a phase end give the user one short summary (tasks done, QA rounds, anything skipped).
+    - The project's `CLAUDE.md` may override this rule (the project text wins).
 
 ## Request templates
 

@@ -40,6 +40,12 @@ precommit_command: ""
 max_parallel_agents: 3
 max_fix_rounds: 3
 
+# gated (default): the lead asks your OK before each phase (rule 1) and before each commit (rule 7).
+# auto: the lead skips those two OKs and commits locally after qa passes. It still stops for the
+# user on the hard stops of rule 17 (spec silent, out-of-scope / spec-gap finding, max_fix_rounds
+# reached, PR / push / GitHub post / anything on main).
+autonomy: gated
+
 # Project facts every agent should know (already-probed library behavior, conventions).
 # One line each; the agents read them before they start. Example:
 #   - "Never call add_or_update on an existing data source: it drops its assets."
