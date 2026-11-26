@@ -1,0 +1,75 @@
+---
+name: feature
+description: "Run the whole pre-implementation sequence for a new feature in one command: optional EGM design gate, /speckit-specify, clarify, EGM spec review, plan, tasks, EGM tasks review, analyze, then hand over to /speckit-implement. Use for 'new feature', 'start feature <idea>'."
+metadata:
+  author: lorenzo1285
+  tags: [spec-kit, egm, workflow]
+---
+
+# Feature: from an idea to a ready `tasks.md`
+
+You are the **lead**. This skill runs the steps between "I have an idea" and "`/speckit-implement`"
+in order, so the user does not have to remember them. It builds no code and dispatches no agent.
+Argument: the feature idea (one or two sentences, or a path to an approved `design_draft.md`).
+
+Read `.claude/workflow.yaml` first (`egm:`, `autonomy`, `specs_dir`, `main_branch`, `constitution`).
+If it is missing, run the `setup` skill of this plugin.
+
+## Resume, never repeat
+
+Before step 1, look at what already exists: the feature folder under `<specs_dir>`, which of
+`spec.md`, `plan.md`, `tasks.md` are there, and the **EGM** and **Analyze** lines of its
+`progress.md`. Start at the first step not done, say where you are starting and why, and never redo
+a finished step unless its document changed substantially (`egm.md` re-open rule).
+
+## The steps
+
+| # | Step | Who runs it | Runs when |
+|---|---|---|---|
+| 1 | **EGM gate 1, design**: `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` → `/egm:egm-review design_draft.md` → `/egm:egm-resolve` | the user (user-only skills): write each command out, wait for it | `design_before_specify`: `always`; `ask` = only if the idea has several viable approaches or unclear requirements, and you ask the user; `never`/no `egm:` block = skip |
+| 2 | `/speckit-specify <idea or approved design_draft.md>` → `spec.md` | you (rule 16) | always |
+| 3 | `/speckit-clarify` | you | the spec has open questions or `[NEEDS CLARIFICATION]` markers; otherwise skip and say so |
+| 4 | **EGM gate 2, spec review**: `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | `review_spec: true` |
+| 5 | `/speckit-plan` → `plan.md`, `research.md`, `data-model.md`, `contracts/` | you | always |
+| 6 | `/speckit-tasks` → `tasks.md`, then propose the `[light]` / `[tests]` tags (rule 3) and keep Spec Kit's `[P]` marks (rule 4) | you | always |
+| 7 | **EGM gate 3, tasks review**: `/egm:egm-review-loop` with TargetFile `<feature>/tasks.md`, SemanticTarget `full file`, Reviewers `implementation_readiness`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <feature>/plan.md, <feature>/contracts/` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | `review_tasks: true` |
+| 8 | `/speckit-analyze` (rule 16: critical/high findings block, medium/low are listed) | you | always, after gate 3 |
+| 9 | **Branch and hand over** (below) | you | always |
+
+Gate 4, the drift report (`/egm:egm-drift-report <feature>/`), is not part of this command: it runs
+before release or at handoff (`references/egm.md`). The gate parameters above are copied from
+`references/egm.md`; if they differ, that file wins.
+
+Spec Kit and EGM commands: follow `workflow` rules 14 and 16, including their fallbacks (open the
+command's file and follow it; as a last resort write the exact command for the user to type).
+
+## Between the steps
+
+- **Show, then continue.** After each step say in one line what it produced and what comes next.
+  Under `autonomy: gated` (default) ask the user's OK before each step from 5 on; before that the
+  user is already driving. Under `autonomy: auto` go on without asking.
+- **Always stop for the user, in both modes** (rule 17): a user-only EGM command (step 1, or a
+  gate you cannot launch), the spec is silent on a product question, a finding whose fix changes
+  what the feature means, or any push, PR or GitHub post. One question at a time, with where it
+  comes from, what the answer changes, a small example, then the options (rule 1).
+- **Findings go into the files.** A review or analyze finding that changes `spec.md`, `plan.md` or
+  `tasks.md` is written there by you, never only in chat (rule 10). A gate that was skipped is
+  recorded ⏭ with the reason.
+- **Record as you go** in `<feature>/progress.md` (create it from
+  `${CLAUDE_PLUGIN_ROOT}/skills/setup/templates/progress.md` if absent): the **EGM** line after each
+  gate and the **Analyze** line after step 8, so a later `/crew:retake` shows what is done.
+
+## Step 9: branch and hand over
+
+1. **Branch** (rule 18): work for phase 1 goes on `<NNN-feature>/phase-1` (or the project's own
+   naming) from the latest `<main_branch>`. Spec Kit may already have created a feature branch at
+   step 2: if its name differs, say so and ask once which to use. Creating a local branch is fine;
+   pushing is a hard stop.
+2. **Commit the documents** (`spec.md`, `plan.md`, `tasks.md`, `progress.md` and what Spec Kit wrote
+   next to them) as one commit: `<NNN-feature>: spec, plan and tasks`. Under `gated` get the user's
+   OK first; under `auto` commit.
+3. **Report in at most 10 lines**: the feature folder, the branch, which gates ran / were skipped,
+   the analyze result, the task routing proposal (how many `dev`, `dev-light`, `dev-tests`, lead-only),
+   and the **Run** line: `/speckit-implement <first task>`.
+4. **Stop.** Implementation starts only when the user runs `/speckit-implement` (rule 1 still asks
+   before each phase under `gated`).

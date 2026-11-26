@@ -42,6 +42,8 @@ config values.
 ## Where tasks come from
 
 - **Spec Kit**: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` writes `<feature>/tasks.md`.
+  `/crew:feature <idea>` runs this whole sequence, with the EGM gates and `/speckit-analyze`, in
+  one command (`skills/feature`).
   - **EGM gates** (optional, `egm:` in the config, rule 14): EGM (google/elephant-goldfish-model,
     a separate plugin) reviews the documents at four points — design before `/speckit-specify`,
     `spec.md`, `tasks.md`, and drift before release. Its reviewed `design_draft.md` is the input
