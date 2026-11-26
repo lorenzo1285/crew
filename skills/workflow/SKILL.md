@@ -33,6 +33,7 @@ of this plugin (or ask the user to). It names, among other things:
 | `precommit_command` | fast checks on changed files (`{files}`); `""` = none | `pre-commit run --files {files}` |
 | `max_parallel_agents` | agents running at once | `3` |
 | `max_fix_rounds` | QA FAIL rounds before you stop and ask the user | `3` |
+| `autonomy` | `gated` (default; missing = `gated`): you ask at rules 1 and 7. `auto`: you skip those two OKs, still stopping on the hard stops of rule 17 | `auto` |
 
 Below, `<feature>` is the active feature folder (`<specs_dir>/<NNN-name>/`, the one the
 active plan in `CLAUDE.md` points to), and `<test_command>` and the other placeholders are the
@@ -59,7 +60,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
 ## Rules
 
 1. **Ask first.** Before launching agents for a phase, tell the user which tasks go to which
-   agent and wait for approval. Every question to the user says where it comes from, what the
+   agent and wait for approval (under `autonomy: auto`, rule 17: state the plan in one line and
+   go on). Every question to the user says where it comes from, what the
    answer changes and gives a small concrete example, then the options. One question at a time.
 
 2. **Foundation stays with the lead.** Tasks every other task depends on, or that need decisions
@@ -78,14 +80,23 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
    - `dev-tests` writes tests only; a hook blocks it from editing anything outside `<tests_dir>/`
      and its report. Test-harness design (e.g. an equivalence harness) is not `[tests]`; it goes
      to `dev`. Splitting test-writing to the cheaper model saves most of the dev token cost.
-   - **Decisions needed.** A `dev-tests` report listing "Decisions needed" (behavior the spec does
-     not state) → bring them to the user **before** sending the task to `qa`, then send the user's
-     answers back to the same agent if tests must change.
+   - **Decisions needed.** A `dev` or `dev-tests` report listing "Decisions needed" (behavior the
+     spec does not state) → bring them to the user **before** sending the task to `qa`, then send
+     the user's answers back to the same agent if code or tests must change. A `dev` report of
+     `BLOCKED: decision needed` stops the task until the user answers. The user's answer overrides
+     the agent's choice (it is not a QA recommendation, so rule 6's "as written" does not apply).
    - If `tasks.md` has no tags, propose the routing yourself at the rule 1 ask:
      `[tests]` for "write tests for …", `[light]` for copy/mapping/docs work, the rest `dev`.
 
 4. **At most `<max_parallel_agents>` agents at once.** More only for truly independent tasks
    (different files), and still prefer fewer.
+   - **Use Spec Kit's `[P]` marker.** `/speckit-tasks` marks parallel-safe tasks with `[P]`: tasks
+     marked `[P]` in the same phase may run together; tasks without it run one at a time, in order.
+   - **Check the files first.** `[P]` means no logical dependency, not no shared file. Before
+     dispatching, compare the files each request names: two `[P]` tasks that touch the same file
+     run one after the other (two worktrees editing one file conflict at merge).
+   - **No `[P]` markers** (older or hand-written `tasks.md`): use your own judgment as above.
+   - `[P]` only says *when* a task may run; routing (rule 3) still decides *which agent* does it.
 
 5. **Tests before implementation** for key features: `tasks.md` keeps "write tests from the
    acceptance scenarios" as its own task before "implement"; `qa` checks the tests would fail
@@ -113,10 +124,12 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
      does not state goes to the user.
    - Every round's reports stay on disk under the rule 8 naming (`-dev-r2.md`, `-qa-r2.md`, …).
 
-7. **Commit gate — still needs the user.** The re-review loop runs unattended; committing does
-   not. Before committing a task: merge the worktree changes, run the tests rule 15 requires for this task yourself (never
+7. **Commit gate — needs the user under `autonomy: gated`.** The re-review loop runs unattended;
+   under `gated` committing does not. Under `auto` (rule 17) you do every step below except
+   waiting for the OK: commit locally once `qa` has passed and your own test run is green.
+   Before committing a task: merge the worktree changes, run the tests rule 15 requires for this task yourself (never
    trust an agent's "tests pass"; with `test_scope: full` that is `<test_command>`), save the QA report to `<feature>/agent-reports/<TASK_ID>-qa.md`,
-   mark the task `[X]` in `tasks.md`, update `<feature>/progress.md`, and get the user's OK.
+   mark the task `[X]` in `tasks.md`, update `<feature>/progress.md`, and (under `gated`) get the user's OK.
    Agents never commit (a plugin hook blocks it).
    - **Pre-commit hook** (when the project has one): it runs on your `git commit`. If it fails, read
      why; if an auto-fixer changed files, check the change, re-stage and commit again. A real
@@ -171,6 +184,10 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     surface-adjacent-bugs pattern) and let them choose: fix it in-scope now (as its own task, or
     folded into this one if the user says so), file it separately, or ignore it. Do not send it to
     the dev agent on your own judgment.
+    - **`spec-gap` findings** (the spec is silent or the spec and plan contradict each other) are
+      also yours, never the dev agent's. Treat them like a "Decisions needed": check the spec first
+      (rule 10), else ask the user, then write the answer into the spec (rule 16 `/speckit-clarify`)
+      and send it to the agent as a "User decisions" line if code or tests must change.
     - **If "file it" and the project tracks GitHub issues**: suggest the user open an issue and run
       `/triage` on it (mattpocock/skills). The lead never files the issue or runs `/triage` itself —
       both are the user's action (`triage` is `disable-model-invocation: true`; no model can call
@@ -184,9 +201,13 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
 14. **EGM gates.** If the config has an `egm:` block, read
     [`references/egm.md`](references/egm.md) and stop at each gate it turns on: design (before
     `/speckit-specify`), spec review (before `/speckit-plan`), tasks review (before the first
-    phase's rule 1 ask) and drift (before release, or at handoff). EGM skills are user-only: write
-    out the exact command for the user to type, wait, and record the gate on the **EGM** line of
-    `progress.md`. Findings that change the spec, plan or tasks are written there (rule 10).
+    phase's rule 1 ask) and drift (before release, or at handoff). **You run each gate yourself**
+    by launching the EGM reviewer agents the gate names (`egm:egm-synthesizer` coordinating the
+    reviewers, with the target file, reviewers and standards from `references/egm.md`), then record
+    the gate on the **EGM** line of `progress.md`. If those agents cannot be launched, or the gate
+    is a user-only skill you cannot call (e.g. brainstorm / resolve), write out the exact command
+    for the user to type and wait. Findings that change the spec, plan or tasks are written there
+    (rule 10); one that changes what the feature means goes to the user first.
 
 15. **Test scope.** `test_scope` in the config says how much of the suite runs per task.
     - **`full` (default, the old behavior):** `<test_command>` at every task: dev agents before
@@ -205,6 +226,68 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
         reports list what they ran, so a partial run is never read as a full pass. A task whose
         impacted set cannot be told (a new module nobody imports yet) runs the full suite.
       - The project's `CLAUDE.md` may override this rule (the project text wins).
+
+16. **Spec Kit commands are the lead's to run.** Agents never run them (they cannot edit
+    `spec.md`, `plan.md` or `tasks.md`, and cannot ask the user). You run them at these points:
+    - **`/speckit-analyze` before each phase's first dispatch** (before the rule 1 ask), but only
+      when `spec.md`, `plan.md` or `tasks.md` changed since the last run: the **Analyze** line of
+      `progress.md` holds the short hash of the last commit that touched them
+      (`git log -1 --format=%h -- <feature>/spec.md <feature>/plan.md <feature>/tasks.md`); same
+      hash = skip, and say so. Record the run there (`phase <N> ✅ (<hash>)`).
+      - **After EGM gate 3** (rule 14): gate 3 can change `tasks.md`, so analyze checks the final
+        documents, not ones about to change.
+      - **Critical or high findings block the phase** until fixed. Fix a spec / plan / tasks
+        mismatch in those files yourself, never through an agent. A fix that changes what the
+        feature means goes to the user first (rule 10).
+      - **Medium and low findings do not block**: list them at the rule 1 ask and let the user decide.
+      - Run it once per phase start, not again after each fix.
+    - **`/speckit-clarify`** when an agent's "Decisions needed" is not answered by the spec and the
+      user has answered it: write the answer into the spec through the command, not only in chat.
+    - If a command cannot be called as a skill, open its file in the project (`.claude/skills/` or
+      `.claude/commands/`) and follow it; if it is still not runnable, tell the user the exact
+      command to type.
+
+17. **Autonomy.** `autonomy` in the config: `gated` (default) or `auto`.
+    - **`auto` skips exactly two OKs**: the rule 1 ask (state the plan in one line, then dispatch)
+      and the rule 7 commit OK (commit locally once `qa` has passed and your own test run is
+      green). Everything else in the rules still applies, including the QA loop, pre-commit
+      checks and `progress.md` in the same commit.
+    - **Hard stops, in both modes. Stop and bring it to the user when:**
+      1. the spec is silent on a product question (a "Decisions needed" the spec does not answer,
+         or `BLOCKED: decision needed`), or a fix would change what the feature means;
+      2. `qa` reports an `out-of-scope` or `spec-gap` finding (rule 12);
+      3. `<max_fix_rounds>` is reached (rule 6);
+      4. the action is outward-facing or hard to reverse: opening or updating a PR, posting to
+         GitHub, `git push`, force-push, anything on `<main_branch>`. (Handoff, rule 11, is the
+         user asking for the push.)
+    - **Under `auto`, say what you did.** Each commit's message and `progress.md` already record
+      it; at a phase end give the user one short summary (tasks done, QA rounds, anything skipped).
+    - The project's `CLAUDE.md` may override this rule (the project text wins).
+
+18. **Git workflow.** One branch per phase, one commit per task, one branch per outside issue.
+    The project's `CLAUDE.md` may override this rule (the project text wins).
+    - **Branch per phase.** Each phase of a feature works on its own branch, named
+      `<NNN-feature>/phase-<N>` (or the project's own convention), started from the latest
+      `<main_branch>`. The `Branch:` field of `progress.md` names it. Nothing is committed on
+      `<main_branch>` directly.
+    - **Commit per task** (rule 7), on that branch.
+    - **Phase end.** Run the full suite and record the counts in `progress.md` (rule 15), then
+      propose the pull request: title, body (tasks done, QA rounds, suite counts, EGM and analyze
+      state) and target `<main_branch>`. Opening and merging it is a hard stop for the user
+      (rule 17); you never merge it.
+    - **The next phase waits for the merge.** Start phase N+1's branch from the updated
+      `<main_branch>` only after phase N's PR is merged. Do not stack phase branches unless the
+      user says so.
+    - **Issue branch for work outside the phase** (a GitHub issue, or a `qa` out-of-scope finding
+      the user chose to file, rule 12): its own branch `fix/<N>-<short-name>` (or
+      `feat/<N>-...`) from the latest `<main_branch>`, one issue per branch, with its own PR. It
+      follows the normal task rules inside (rule 3 routing, `qa`, commit per task; the commit that
+      resolves it says `Fixes #N`).
+    - **Exception: keep it in the phase branch** when the fix blocks the phase (its tests cannot
+      pass without it) or edits the same files the phase is changing. Then it is an ordinary task
+      in that phase's `tasks.md`.
+    - **Updating an open phase branch**: after an issue branch merges, merge `<main_branch>` into
+      the phase branch (never rebase published commits), before the next task's `Base` is taken.
 
 ## Request templates
 

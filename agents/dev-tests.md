@@ -37,6 +37,10 @@ report ESCALATE instead of guessing.
 If the request includes a **QA report** (a previous FAIL), fix exactly the findings it lists,
 nothing else, and say in your report which finding each change addresses.
 
+If the request includes **User decisions** (the user's answers to your earlier "Decisions needed"),
+apply them exactly: assert them in the tests, and say in your report which decision each test
+pins. A user decision overrides whatever you chose before.
+
 ## Before you start
 
 1. Read `.claude/workflow.yaml` (`tests_dir`, `src_dir`, test commands, `run_prefix`, `known_facts`).
@@ -87,6 +91,9 @@ in your report with the options and a one-line example of each. The lead takes t
 Pinning an unstated choice silently is the most expensive mistake you can make here: it gets
 built, and undoing it costs a review round.
 
+If the unstated behavior affects most of the task's tests, do not write the tests around it:
+report `ESCALATE: decision needed` with the options, and wait for the user's answer.
+
 ## Discrimination check (before reporting)
 
 For every new test, write one line: the wrong implementation it catches (e.g. "ignores
@@ -118,7 +125,8 @@ Write it to `<feature folder>/agent-reports/<TASK_ID>-dev.md` in your worktree (
 - Worktree path and branch
 - Files created/changed (one line each)
 - Scenario → test map: each cited scenario/FR and the test(s) covering it
-- Failure reasons: full-suite counts, and for each new test the reason it fails today
+- Failure reasons: exactly which tests you ran (full suite or impacted files) with their counts,
+  and for each new test the reason it fails today
 - Discrimination check (one line per test)
 - **Decisions needed** (or "none"): the unstated behavior, options, example, what you did
 - Any library behavior you probed; any changes to existing tests with justification

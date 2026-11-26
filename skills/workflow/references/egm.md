@@ -4,8 +4,12 @@ Optional document reviews with [EGM](https://github.com/google/elephant-goldfish
 Elephant-Goldfish Model, a separate plugin). EGM reviews **documents** with fresh-context reviewer
 agents; `qa` reviews **code** against those documents. They complement each other.
 
-**Every EGM skill is user-only** (`disable-model-invocation: true`): you cannot run them. At each
-gate you stop, tell the user why the gate is here, and write out the exact command for them to
+**You run the review gates yourself.** EGM's slash skills are user-only
+(`disable-model-invocation: true`), but its reviewers are agents you can launch: use
+`egm:egm-synthesizer` to coordinate the reviewers a gate names (the table's "Reviewers", "Standards"
+and "GoldfishContext" columns are its inputs), then show the user the findings. Where you cannot
+(the interactive steps, `brainstorm` and `resolve`, or the agents are not available), stop, tell the
+user why the gate is here, and write out the exact command (the table's third column) for them to
 type. You never skip a gate the config turns on without the user saying so.
 
 ## Config (`egm:` in `.claude/workflow.yaml`)
@@ -32,6 +36,11 @@ there but `/plugin` does not list `egm` as enabled, say so once and continue wit
 
 Gate 1's approved `design_draft.md` is the description given to `/speckit-specify`. EGM has no
 task breakdown; Spec Kit still writes `plan.md` and `tasks.md`.
+
+## Order with `/speckit-analyze`
+
+Gate 3 can change `tasks.md`, so `/speckit-analyze` (workflow rule 16) runs **after** gate 3, never
+before it.
 
 ## After a gate
 

@@ -9,7 +9,7 @@ Task: <TASK_ID> — <task text from tasks.md>
 Feature folder: <feature>
 Base: <commit>   (lead's local HEAD; the agent detaches here first)
 Requirements: <FR-xxx, SC-xxx, User Story N scenarios k..m> (read them in spec.md)
-Design refs: <research.md Rn, data-model.md §x, contracts/... section>
+Design refs: <research.md Rn, data-model.md §x, contracts/... section>   (dev-light does not read contracts/ on its own: if a file it touches is contract-governed, name the contract file here)
 Files to create/change: <paths>
 Example / mapping to follow: <path or table>   (required for dev-light)
 Tests: <test file path(s)>; must fail before the change, pass after
@@ -18,6 +18,7 @@ Tests to run: <full suite | impacted files: new tests + existing files that impo
 Out of scope: <anything nearby it must not touch>
 [Issue: #N — agent brief in the issue; bug fixes follow the diagnosing-bugs skill]
 [Re-work round: previous QA report at <feature>/agent-reports/<TASK_ID>-qa[-rN].md — fix only its findings]
+[User decisions: <the user's answers to the agent's "Decisions needed", one per line; they override the agent's earlier choice>]
 ```
 
 ## Request template — qa
