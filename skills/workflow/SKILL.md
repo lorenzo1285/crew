@@ -209,15 +209,15 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     agent is launched. It is the counterpart of rule 11 (`handoff` ends a session, `retake` starts one).
 14. **EGM gates (required).** Read [`references/egm.md`](references/egm.md) and stop at each gate:
     design (before `/speckit-specify`, for a feature that needs one), spec review (before
-    `/speckit-plan`), plan review (gate 2b, before `/speckit-tasks`), tasks review (before the first phase's rule 1 ask) and drift (at handoff, or
-    before release). Only the user can skip a gate, for one feature, recorded ⏭ with the reason; no
-    config key turns a gate off. If the `egm` plugin is not enabled, stop and say so. **You run each gate yourself**
-    by launching the EGM reviewer agents the gate names (`egm:egm-synthesizer` coordinating the
-    reviewers, with the target file, reviewers and standards from `references/egm.md`), then record
-    the gate on the **EGM** line of `progress.md`. EGM's slash skills are user-only, so you run
-    them by hand from their installed files, never from memory, and the user types none of them
-    (`references/egm.md`); only a missing plugin or file stops you. Findings that change the spec, plan or tasks are written there
-    (rule 10); one that changes what the feature means goes to the user first.
+    `/speckit-plan`), plan review (gate 2b, before `/speckit-tasks`), tasks review (before the first
+    phase's rule 1 ask) and drift (at handoff, or before release). Only the user can skip a gate, for
+    one feature, recorded ⏭ with the reason; no config key turns a gate off. If the `egm` plugin is
+    not enabled, stop and say so. EGM's slash skills are user-only: you cannot call them or replicate
+    them. **Hand each one to the user**: say why the gate is here, write the exact command from
+    `references/egm.md` with its parameters filled in, ask the user to run it and wait. Then check
+    the output, record the gate on the **EGM** line of `progress.md`, and write the findings that
+    change the spec, plan or tasks into those files (rule 10); one that changes what the feature
+    means goes to the user first. `/crew:feature` does this in order for a new feature.
 
 15. **Test scope.** `test_scope` in the config says how much of the suite runs per task.
     - **`full` (default, the old behavior):** `<test_command>` at every task: dev agents before
@@ -237,8 +237,10 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
         impacted set cannot be told (a new module nobody imports yet) runs the full suite.
       - The project's `CLAUDE.md` may override this rule (the project text wins).
 
-16. **Spec Kit commands are the lead's to run.** Agents never run them (they cannot edit
-    `spec.md`, `plan.md` or `tasks.md`, and cannot ask the user). You run them at these points:
+16. **Spec Kit commands are handed to the user at the right moment.** Agents never run them (they
+    cannot edit `spec.md`, `plan.md` or `tasks.md`, and cannot ask the user), and the Spec Kit skills
+    are user-only, so you do not run them either: hand each one over as in rule 14 (why, the exact
+    command, wait, check the result). The moments:
     - **`/speckit-analyze` before each phase's first dispatch** (before the rule 1 ask), but only
       when `spec.md`, `plan.md` or `tasks.md` changed since the last run: the **Analyze** line of
       `progress.md` holds the short hash of the last commit that touched them
@@ -253,9 +255,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       - Run it once per phase start, not again after each fix.
     - **`/speckit-clarify`** when an agent's "Decisions needed" is not answered by the spec and the
       user has answered it: write the answer into the spec through the command, not only in chat.
-    - If a command cannot be called as a skill, open its file in the project (`.claude/skills/` or
-      `.claude/commands/`) and follow it exactly, reading the current file each time; the user
-      types none of them. Only if the file cannot be found, tell the user what is missing.
+    - **Command names:** `/speckit-<name>` when the project has `.claude/skills/speckit-*`,
+      `/speckit.<name>` when it has `.claude/commands/speckit.*.md`: check which before writing it.
 
 17. **Autonomy.** `autonomy` in the config: `gated` (default) or `auto`.
     - **`auto` skips exactly two OKs**: the rule 1 ask (state the plan in one line, then dispatch)
@@ -272,6 +273,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
          user asking for the push.)
     - **Under `auto`, say what you did.** Each commit's message and `progress.md` already record
       it; at a phase end give the user one short summary (tasks done, QA rounds, anything skipped).
+    - **`auto` does not change who runs Spec Kit and EGM commands:** they are user-only, so you
+      hand each one to the user (rules 14 and 16) in both modes.
     - The project's `CLAUDE.md` may override this rule (the project text wins).
 
 18. **Git workflow.** One branch per phase, one commit per task, one branch per outside issue.
