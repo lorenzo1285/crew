@@ -54,3 +54,39 @@ flowchart TD
 
 EGM gates 2 and 3 run only when `egm:` turns them on (rule 14); gate 4 (`/egm:egm-drift-report`)
 runs before the feature branch is merged and tagged, or at handoff (`drift_report: handoff`).
+
+## Git workflow (rule 18)
+
+One branch per phase, one commit per task, one branch per outside issue. You open and merge every
+PR (rule 17). The next phase starts only after the previous PR is merged.
+
+```mermaid
+gitGraph
+    commit id: "main"
+    branch "001-feat/phase-1"
+    checkout "001-feat/phase-1"
+    commit id: "T001"
+    commit id: "T002"
+    commit id: "T003 (phase end: full suite)"
+    checkout main
+    merge "001-feat/phase-1" tag: "PR 1 (you merge)"
+    branch "001-feat/phase-2"
+    checkout "001-feat/phase-2"
+    commit id: "T004"
+    checkout main
+    branch "fix/17-empty-list"
+    checkout "fix/17-empty-list"
+    commit id: "T020 Fixes #17"
+    checkout main
+    merge "fix/17-empty-list" tag: "PR 2 (you merge)"
+    checkout "001-feat/phase-2"
+    merge main id: "main into phase"
+    commit id: "T005"
+    commit id: "T006 (phase end: full suite)"
+    checkout main
+    merge "001-feat/phase-2" tag: "PR 3 (you merge)"
+```
+
+Phase 2 started before issue #17 was fixed: the fix has its own branch and PR, and `main` is then
+merged into the phase branch (never a rebase of published commits). A fix that blocks the phase or
+edits the same files stays in the phase branch as an ordinary task.
