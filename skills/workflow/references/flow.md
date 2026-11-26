@@ -52,8 +52,8 @@ flowchart TD
     CL -. user ends the session .-> H([Handoff — rule 11])
 ```
 
-EGM gates 2 and 3 run only when `egm:` turns them on (rule 14); gate 4 (`/egm:egm-drift-report`)
-runs before the feature branch is merged and tagged, or at handoff (`drift_report: handoff`).
+EGM gates 2 and 3 always run (rule 14, required); gate 4 (`/egm:egm-drift-report`) runs at handoff
+(`drift_report: handoff`, the default) or before the feature branch is merged and tagged.
 
 ## Git workflow (rule 18)
 

@@ -29,8 +29,8 @@ without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<ma
    lead-only task, or step 2's `progress.md` commit). The next session is required to read
    `graphify-out/GRAPH_REPORT.md` before it searches any source file, so it must describe the code
    as it stands at handoff, not as of the last task. A project with no `graphify-out/` skips this.
-   **EGM drift.** If the config has `egm: drift_report: handoff` (the template default), run this
-   after steps 1–4 so the tree is committed and clean (work half done is not drift):
+   **EGM drift** (gate 4, required). If `egm: drift_report` is `handoff` (the default; with
+   `release` do this at release instead), run this after steps 1–4 so the tree is committed and clean (work half done is not drift):
    - **Only if something changed.** Compute
      `git log -1 --format=%h -- <feature>/spec.md <feature>/plan.md <feature>/data-model.md <feature>/contracts/ <src_dir>`
      and compare it with the hash on the **drift** part of the **EGM** line of `progress.md`. Same

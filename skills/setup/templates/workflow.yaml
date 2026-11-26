@@ -51,10 +51,9 @@ autonomy: gated
 #   - "Never call add_or_update on an existing data source: it drops its assets."
 known_facts: []
 
-# Optional EGM document-review gates (needs the egm plugin; workflow rule 14,
-# skills/workflow/references/egm.md). Leave commented out for no gates.
-# egm:
-#   design_before_specify: ask   # ask | always | never
-#   review_spec: true            # after /speckit-specify
-#   review_tasks: true           # after /speckit-tasks
-#   drift_report: handoff        # never | handoff | release (handoff also covers release)
+# EGM document-review gates: part of the workflow, not optional (needs the egm plugin;
+# workflow rule 14, skills/workflow/references/egm.md). Spec review, tasks review and the drift
+# report always run; these two keys only choose when gate 1 and gate 4 run.
+egm:
+  design_before_specify: ask   # ask | always
+  drift_report: handoff        # handoff | release (handoff also covers release)

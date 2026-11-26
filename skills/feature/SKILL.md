@@ -1,6 +1,6 @@
 ---
 name: feature
-description: "Run the whole pre-implementation sequence for a new feature in one command: constitution check, optional EGM design gate, /speckit-specify, clarify, EGM spec review, plan, tasks, EGM tasks review, analyze, then hand over to /speckit-implement. Use for 'new feature', 'start feature <idea>'."
+description: "Run the whole pre-implementation sequence for a new feature in one command: constitution check, EGM design gate (when the feature needs one), /speckit-specify, clarify, EGM spec review, plan, tasks, EGM tasks review, analyze, then hand over to /speckit-implement. Use for 'new feature', 'start feature <idea>'."
 metadata:
   author: lorenzo1285
   tags: [spec-kit, egm, workflow]
@@ -13,7 +13,8 @@ in order, so the user does not have to remember them. It builds no code and disp
 Argument: the feature idea (one or two sentences, or a path to an approved `design_draft.md`).
 
 Read `.claude/workflow.yaml` first (`egm:`, `autonomy`, `specs_dir`, `main_branch`, `constitution`).
-If it is missing, run the `setup` skill of this plugin.
+If it is missing, run the `setup` skill of this plugin. EGM is required: if `/plugin` does not list
+`egm` as enabled, stop and tell the user to install it (`setup` R14) before step 1.
 
 ## Resume, never repeat
 
@@ -27,13 +28,13 @@ a finished step unless its document changed substantially (`egm.md` re-open rule
 | # | Step | Who runs it | Runs when |
 |---|---|---|---|
 | 0 | **Constitution**: read the file the config names (`constitution:`, usually `.specify/memory/constitution.md`). Missing, or still the unfilled Spec Kit template (placeholders like `[PRINCIPLE_1_NAME]`) → `/speckit-constitution`. Otherwise say in one line which principles will bind this feature (test integrity, documentation, performance, configuration, anything project-specific) | you (rule 16); the **principles are the user's decisions**: ask one question at a time with an example, never invent them | always; skip the writing only when the file is already filled in |
-| 1 | **EGM gate 1, design**: `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` → `/egm:egm-review design_draft.md` → `/egm:egm-resolve` | the user (user-only skills): write each command out, wait for it | `design_before_specify`: `always`; `ask` = only if the idea has several viable approaches or unclear requirements, and you ask the user; `never`/no `egm:` block = skip |
+| 1 | **EGM gate 1, design**: `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` → `/egm:egm-review design_draft.md` → `/egm:egm-resolve` | the user (user-only skills): write each command out, wait for it | `design_before_specify`: `always`; `ask` (default) = when the idea has several viable approaches or unclear requirements, and you ask the user; for a small, clear feature the user may skip it (⏭ with the reason) |
 | 2 | `/speckit-specify <idea or approved design_draft.md>` → `spec.md` | you (rule 16) | always |
 | 3 | `/speckit-clarify` | you | the spec has open questions or `[NEEDS CLARIFICATION]` markers; otherwise skip and say so |
-| 4 | **EGM gate 2, spec review**: `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | `review_spec: true` |
+| 4 | **EGM gate 2, spec review**: `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | always (required) |
 | 5 | `/speckit-plan` → `plan.md`, `research.md`, `data-model.md`, `contracts/`; then check the plan against the constitution (Spec Kit's "Constitution Check"): a violation is fixed in the plan or, if it is deliberate, recorded with its reason, never ignored | you | always |
 | 6 | `/speckit-tasks` → `tasks.md`, then propose the `[light]` / `[tests]` tags (rule 3) and keep Spec Kit's `[P]` marks (rule 4). **Give every phase its goal** (rule 1): under each phase heading write **Goal**, **Covers** (FR / SC) and **Done when**. A user-story phase copies them from its story in `spec.md`; a setup / foundational phase gets a proposed goal that the user approves. A story with no phase, or a task that serves no story, is a finding to fix in `tasks.md` | you | always |
-| 7 | **EGM gate 3, tasks review**: `/egm:egm-review-loop` with TargetFile `<feature>/tasks.md`, SemanticTarget `full file`, Reviewers `implementation_readiness`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <feature>/plan.md, <feature>/contracts/` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | `review_tasks: true` |
+| 7 | **EGM gate 3, tasks review**: `/egm:egm-review-loop` with TargetFile `<feature>/tasks.md`, SemanticTarget `full file`, Reviewers `implementation_readiness`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <feature>/plan.md, <feature>/contracts/` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | always (required) |
 | 8 | `/speckit-analyze` (rule 16: critical/high findings block, medium/low are listed; a conflict with the constitution is always critical) | you | always, after gate 3 |
 | 9 | **Branch and hand over** (below) | you | always |
 

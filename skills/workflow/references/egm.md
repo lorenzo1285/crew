@@ -1,6 +1,6 @@
 # EGM gates
 
-Optional document reviews with [EGM](https://github.com/google/elephant-goldfish-model) (the
+Required document reviews with [EGM](https://github.com/google/elephant-goldfish-model) (the
 Elephant-Goldfish Model, a separate plugin). EGM reviews **documents** with fresh-context reviewer
 agents; `qa` reviews **code** against those documents. They complement each other.
 
@@ -10,20 +10,23 @@ agents; `qa` reviews **code** against those documents. They complement each othe
 and "GoldfishContext" columns are its inputs), then show the user the findings. Where you cannot
 (the interactive steps, `brainstorm` and `resolve`, or the agents are not available), stop, tell the
 user why the gate is here, and write out the exact command (the table's third column) for them to
-type. You never skip a gate the config turns on without the user saying so.
+type. EGM is part of the workflow, not an option: **gates 2, 3 and 4 always run**, and gate 1 runs
+for every feature that needs a design. You skip a gate only when the user says so for that feature
+(recorded ⏭ with the reason), never because of the config.
 
 ## Config (`egm:` in `.claude/workflow.yaml`)
 
 ```yaml
 egm:
-  design_before_specify: ask   # ask | always | never
-  review_spec: true            # gate 2
-  review_tasks: true           # gate 3
-  drift_report: handoff        # never | handoff | release (handoff also covers release)
+  design_before_specify: ask   # ask | always  (gate 1)
+  drift_report: handoff        # handoff | release  (gate 4; handoff also covers release)
 ```
 
-No `egm:` block (or `egm: false`) = no gates; the workflow runs as without EGM. If the block is
-there but `/plugin` does not list `egm` as enabled, say so once and continue without the gates.
+The block tunes only when gate 1 and gate 4 run; there is no key that turns a gate off. An older
+config that has `review_spec`, `review_tasks` or a `never` value: ignore `review_spec` and
+`review_tasks` (those gates run), and read `never` as `ask`. A config with no `egm:` block uses the
+values above. If `/plugin` does not list `egm` as enabled, **stop**: tell the user to install it
+(`setup` requirement R14) and do not go on without the gates.
 
 ## The gates
 
@@ -54,5 +57,7 @@ before it.
 
 ## Cost
 
-Each EGM review starts several reviewer agents in fresh context. Gates 2 and 3 on every feature
-add up; turn them off one by one in the config for small features or projects.
+Each EGM review starts several reviewer agents in fresh context, and gates 2 and 3 run on every
+feature. That cost is accepted: a document finding fixed before the plan or the first task is far
+cheaper than the same finding in code. For a small feature the user may skip a single gate
+(⏭ with the reason); the config cannot.
