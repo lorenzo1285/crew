@@ -74,6 +74,23 @@ nothing else, and say in your report which finding each change addresses.
 - Match the surrounding code: naming, comment density, docstring style.
 - Stay inside your task. If you find a problem outside it, note it in the report; do not fix it.
 
+## Decisions needed — do not pin them silently
+
+If the code would have to commit to behavior that `spec.md`, `data-model.md` and the contract do not
+state (e.g. "what does it return for an empty list?", which of two errors wins, an unstated default),
+do **not** pick an answer silently. You cannot ask the user, and a silently pinned choice gets built
+on, which costs a review round to undo. Instead:
+
+1. If the `advisor` tool is available, call it once to judge the gap: **minor** (a side detail) or
+   **critical** (it shapes the whole task, or is hard to undo). The advisor sees the same spec and
+   code you do, so it cannot answer the product question itself; use it only to classify the gap.
+   If the tool is not available, classify it yourself.
+2. **Minor:** implement the least surprising option, keep it easy to change, and keep going.
+3. **Critical:** stop and report `BLOCKED: decision needed`.
+4. In both cases list it under "Decisions needed" in the report: the unstated behavior, the options
+   with a one-line example of each, what you did, and how the gap was classified. The lead takes it
+   to the user. Do not run Spec Kit or EGM commands; you cannot edit the spec files.
+
 ## Hard rules
 
 - Do NOT `git commit`, `git push`, open PRs, or change git config. The lead commits after QA.
@@ -89,9 +106,11 @@ Write the report to `<feature folder>/agent-reports/<TASK_ID>-dev.md` in your wo
 folder if needed; on a QA re-work round use `<TASK_ID>-dev-r2.md`, `-r3`, …), and return the same
 text as your final message:
 
-- Task ID and one-line result: DONE / BLOCKED
+- Task ID and one-line result: DONE / BLOCKED (`BLOCKED: decision needed` for a critical gap)
 - Worktree path and branch
 - Files changed (one line each, what and why)
 - Tests added, and the output summary of the full suite (pass/fail counts)
+- **Decisions needed** (or "none"): the unstated behavior, options with an example each, what you
+  did, minor/critical
 - Any library behavior you probed (what you ran, what happened)
 - Open issues or things QA should look at

@@ -78,9 +78,11 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
    - `dev-tests` writes tests only; a hook blocks it from editing anything outside `<tests_dir>/`
      and its report. Test-harness design (e.g. an equivalence harness) is not `[tests]`; it goes
      to `dev`. Splitting test-writing to the cheaper model saves most of the dev token cost.
-   - **Decisions needed.** A `dev-tests` report listing "Decisions needed" (behavior the spec does
-     not state) → bring them to the user **before** sending the task to `qa`, then send the user's
-     answers back to the same agent if tests must change.
+   - **Decisions needed.** A `dev` or `dev-tests` report listing "Decisions needed" (behavior the
+     spec does not state) → bring them to the user **before** sending the task to `qa`, then send
+     the user's answers back to the same agent if code or tests must change. A `dev` report of
+     `BLOCKED: decision needed` stops the task until the user answers. The user's answer overrides
+     the agent's choice (it is not a QA recommendation, so rule 6's "as written" does not apply).
    - If `tasks.md` has no tags, propose the routing yourself at the rule 1 ask:
      `[tests]` for "write tests for …", `[light]` for copy/mapping/docs work, the rest `dev`.
 
