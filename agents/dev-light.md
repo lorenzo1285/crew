@@ -28,6 +28,8 @@ Build your patch with `git diff <Base>` (after `git add -N` on new files).
 
 The lead's request names: task ID, cited requirements, the files to touch, the example or mapping
 to copy, and the feature folder. Work only from those; if something is missing, report ESCALATE.
+If the request names a contract file under `contracts/`, read it and follow it; you do not read
+contracts on your own.
 If the request includes a QA report (previous FAIL), fix exactly its findings and nothing else.
 
 ## Before you start
@@ -79,5 +81,8 @@ Write it to `<feature folder>/agent-reports/<TASK_ID>-dev.md` in your worktree (
 - Task ID and result: DONE / ESCALATE (with the reason)
 - Worktree path and branch
 - Files changed (one line each)
-- Output summary of the full suite (pass/fail counts)
+- Exactly which tests you ran (full suite or the impacted files) and their pass/fail counts; a
+  partial run is never reported as a full pass
 - Anything that did not match the example or mapping
+- On ESCALATE: one line saying what the example or mapping did not cover, with a concrete example
+  (e.g. "mapping has no row for column `status_2`"), so `dev` does not have to rediscover it

@@ -9,7 +9,7 @@ Task: <TASK_ID> — <task text from tasks.md>
 Feature folder: <feature>
 Base: <commit>   (lead's local HEAD; the agent detaches here first)
 Requirements: <FR-xxx, SC-xxx, User Story N scenarios k..m> (read them in spec.md)
-Design refs: <research.md Rn, data-model.md §x, contracts/... section>
+Design refs: <research.md Rn, data-model.md §x, contracts/... section>   (dev-light does not read contracts/ on its own: if a file it touches is contract-governed, name the contract file here)
 Files to create/change: <paths>
 Example / mapping to follow: <path or table>   (required for dev-light)
 Tests: <test file path(s)>; must fail before the change, pass after
