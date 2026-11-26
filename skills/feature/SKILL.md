@@ -1,6 +1,6 @@
 ---
 name: feature
-description: "Run the whole pre-implementation sequence for a new feature in one command: optional EGM design gate, /speckit-specify, clarify, EGM spec review, plan, tasks, EGM tasks review, analyze, then hand over to /speckit-implement. Use for 'new feature', 'start feature <idea>'."
+description: "Run the whole pre-implementation sequence for a new feature in one command: constitution check, optional EGM design gate, /speckit-specify, clarify, EGM spec review, plan, tasks, EGM tasks review, analyze, then hand over to /speckit-implement. Use for 'new feature', 'start feature <idea>'."
 metadata:
   author: lorenzo1285
   tags: [spec-kit, egm, workflow]
@@ -17,7 +17,7 @@ If it is missing, run the `setup` skill of this plugin.
 
 ## Resume, never repeat
 
-Before step 1, look at what already exists: the feature folder under `<specs_dir>`, which of
+Before step 0, look at what already exists: the feature folder under `<specs_dir>`, which of
 `spec.md`, `plan.md`, `tasks.md` are there, and the **EGM** and **Analyze** lines of its
 `progress.md`. Start at the first step not done, say where you are starting and why, and never redo
 a finished step unless its document changed substantially (`egm.md` re-open rule).
@@ -26,14 +26,15 @@ a finished step unless its document changed substantially (`egm.md` re-open rule
 
 | # | Step | Who runs it | Runs when |
 |---|---|---|---|
+| 0 | **Constitution**: read the file the config names (`constitution:`, usually `.specify/memory/constitution.md`). Missing, or still the unfilled Spec Kit template (placeholders like `[PRINCIPLE_1_NAME]`) → `/speckit-constitution`. Otherwise say in one line which principles will bind this feature (test integrity, documentation, performance, configuration, anything project-specific) | you (rule 16); the **principles are the user's decisions**: ask one question at a time with an example, never invent them | always; skip the writing only when the file is already filled in |
 | 1 | **EGM gate 1, design**: `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` → `/egm:egm-review design_draft.md` → `/egm:egm-resolve` | the user (user-only skills): write each command out, wait for it | `design_before_specify`: `always`; `ask` = only if the idea has several viable approaches or unclear requirements, and you ask the user; `never`/no `egm:` block = skip |
 | 2 | `/speckit-specify <idea or approved design_draft.md>` → `spec.md` | you (rule 16) | always |
 | 3 | `/speckit-clarify` | you | the spec has open questions or `[NEEDS CLARIFICATION]` markers; otherwise skip and say so |
 | 4 | **EGM gate 2, spec review**: `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | `review_spec: true` |
-| 5 | `/speckit-plan` → `plan.md`, `research.md`, `data-model.md`, `contracts/` | you | always |
+| 5 | `/speckit-plan` → `plan.md`, `research.md`, `data-model.md`, `contracts/`; then check the plan against the constitution (Spec Kit's "Constitution Check"): a violation is fixed in the plan or, if it is deliberate, recorded with its reason, never ignored | you | always |
 | 6 | `/speckit-tasks` → `tasks.md`, then propose the `[light]` / `[tests]` tags (rule 3) and keep Spec Kit's `[P]` marks (rule 4) | you | always |
 | 7 | **EGM gate 3, tasks review**: `/egm:egm-review-loop` with TargetFile `<feature>/tasks.md`, SemanticTarget `full file`, Reviewers `implementation_readiness`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <feature>/plan.md, <feature>/contracts/` | you, launching those reviewers through `egm:egm-synthesizer` (rule 14); if you cannot, the user types the command | `review_tasks: true` |
-| 8 | `/speckit-analyze` (rule 16: critical/high findings block, medium/low are listed) | you | always, after gate 3 |
+| 8 | `/speckit-analyze` (rule 16: critical/high findings block, medium/low are listed; a conflict with the constitution is always critical) | you | always, after gate 3 |
 | 9 | **Branch and hand over** (below) | you | always |
 
 Gate 4, the drift report (`/egm:egm-drift-report <feature>/`), is not part of this command: it runs

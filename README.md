@@ -34,7 +34,7 @@ Six skills:
 | Skill | When |
 |---|---|
 | `/crew:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
-| `/crew:feature <idea>` | a new feature, from the idea to a ready `tasks.md`: the optional EGM design gate, specify, clarify, EGM spec review, plan, tasks, EGM tasks review and analyze in one command; it resumes where it stopped and ends at the `/speckit-implement` line |
+| `/crew:feature <idea>` | a new feature, from the idea to a ready `tasks.md`: the constitution check, the optional EGM design gate, specify, clarify, EGM spec review, plan, tasks, EGM tasks review and analyze in one command; it resumes where it stopped and ends at the `/speckit-implement` line |
 | `/crew:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
 | `/crew:intake #N` | turn an issue that `/triage` marked ready into Spec Kit work (tasks or a new spec) |
 | `/crew:retake` | start of a session or after a break: reads `progress.md`, the graphify report, the workflow rules, the constitution and the feature's specs, checks what is in flight, then lists the pending tasks and proposes the next one (read-only, dispatches nothing) |
@@ -200,6 +200,7 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 # it stops where only you can act (the user-only /egm: commands) and resumes where it stopped
 /crew:feature <idea>
 # what it runs, for reference:
+/speckit-constitution                      # step 0: only if the constitution is missing or still the template
 /egm:egm-brainstorm <idea>                 # EGM gate 1 (optional): design-heavy features only, concepts_brief.md
 /egm:egm-draft                             #   design_draft.md, section by section
 /egm:egm-review design_draft.md            #   fresh-eyes review (5 phases)
