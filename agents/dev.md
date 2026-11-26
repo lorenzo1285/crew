@@ -35,6 +35,10 @@ guessing.
 If the request includes a **QA report** (a previous FAIL), fix exactly the findings it lists,
 nothing else, and say in your report which finding each change addresses.
 
+If the request includes **User decisions** (the user's answers to your earlier "Decisions needed"
+or to a `BLOCKED: decision needed`), build to them exactly and say in your report where each is
+applied. A user decision overrides whatever you chose before.
+
 ## Before you start
 
 1. Read `.claude/workflow.yaml` (test commands, `run_prefix`, `protected_dirs`, `known_facts`).

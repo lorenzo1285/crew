@@ -18,6 +18,7 @@ Tests to run: <full suite | impacted files: new tests + existing files that impo
 Out of scope: <anything nearby it must not touch>
 [Issue: #N — agent brief in the issue; bug fixes follow the diagnosing-bugs skill]
 [Re-work round: previous QA report at <feature>/agent-reports/<TASK_ID>-qa[-rN].md — fix only its findings]
+[User decisions: <the user's answers to the agent's "Decisions needed", one per line; they override the agent's earlier choice>]
 ```
 
 ## Request template — qa
