@@ -1,38 +1,44 @@
 # EGM gates
 
-Optional document reviews with [EGM](https://github.com/google/elephant-goldfish-model) (the
+Required document reviews with [EGM](https://github.com/google/elephant-goldfish-model) (the
 Elephant-Goldfish Model, a separate plugin). EGM reviews **documents** with fresh-context reviewer
 agents; `qa` reviews **code** against those documents. They complement each other.
 
-**You run the review gates yourself.** EGM's slash skills are user-only
-(`disable-model-invocation: true`), but its reviewers are agents you can launch: use
-`egm:egm-synthesizer` to coordinate the reviewers a gate names (the table's "Reviewers", "Standards"
-and "GoldfishContext" columns are its inputs), then show the user the findings. Where you cannot
-(the interactive steps, `brainstorm` and `resolve`, or the agents are not available), stop, tell the
-user why the gate is here, and write out the exact command (the table's third column) for them to
-type. You never skip a gate the config turns on without the user saying so.
+**The user runs every EGM command; you hand it over.** EGM's slash skills are marked user-only
+(`disable-model-invocation: true`): you cannot call them with the Skill tool, and you never replicate
+their workflow by hand or by launching their agents. At each gate:
+- **Say why the gate is here**, write the exact command (the table's third column, parameters filled
+  in) in a code block and ask the user to run it. `/crew:feature` does this in order for a new
+  feature ("Handing over a command" in `skills/feature/SKILL.md`).
+- **Wait**, then check that the output exists, read it, write the findings that change the spec, plan
+  or tasks into those files (rule 10), and record the gate on the **EGM** line of `progress.md`.
+- **EGM is part of the workflow, not an option:** **gates 2, 2b, 3 and 4 always run**, and gate 1
+  runs for every feature that needs a design. You skip a gate only when the user says so for that
+  feature (recorded ⏭ with the reason), never because of the config.
 
 ## Config (`egm:` in `.claude/workflow.yaml`)
 
 ```yaml
 egm:
-  design_before_specify: ask   # ask | always | never
-  review_spec: true            # gate 2
-  review_tasks: true           # gate 3
-  drift_report: release        # never | handoff | release
+  design_before_specify: ask   # ask | always  (gate 1)
+  drift_report: handoff        # handoff | release  (gate 4; handoff also covers release)
 ```
 
-No `egm:` block (or `egm: false`) = no gates; the workflow runs as without EGM. If the block is
-there but `/plugin` does not list `egm` as enabled, say so once and continue without the gates.
+The block tunes only when gate 1 and gate 4 run; there is no key that turns a gate off. An older
+config that has `review_spec`, `review_tasks` or a `never` value: ignore `review_spec` and
+`review_tasks` (those gates run), and read `never` as `ask`. A config with no `egm:` block uses the
+values above. If `/plugin` does not list `egm` as enabled, **stop**: tell the user to install it
+(`setup` requirement R14) and do not go on without the gates.
 
 ## The gates
 
-| Gate | When you stop | Command you write out for the user | Reviewers / standard |
+| Gate | When it runs | Command you hand to the user | Reviewers / standard |
 |---|---|---|---|
 | **1. Design** | Before `/speckit-specify` of a new feature. `ask`: only when it has real design decisions (several viable approaches, unclear requirements); `always`: every feature | `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` → `/egm:egm-review <draft path>` → `/egm:egm-resolve` | full `egm-review` (5 phases: zoom out, comprehension, design critique, zoom out, implementation readiness) |
 | **2. Spec review** | After `/speckit-specify` (and `/speckit-clarify` if run), before `/speckit-plan` | `/egm:egm-review-loop` with TargetFile `<feature>/spec.md`, SemanticTarget `full file`, Reviewers `zoom_out, comprehension`, Standards `zoom_out: zoom-out-standard, comprehension: feature-spec-standard`, GoldfishContext `<constitution>, <src_dir>` | catches YAGNI, reinvented code, undefined terms before the plan exists |
+| **2b. Plan review** | After `/speckit-plan`, before `/speckit-tasks` | `/egm:egm-review-loop` with TargetFile `<feature>/plan.md`, SemanticTarget `full file`, Reviewers `implementation_readiness, codebase_details`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <constitution>, <src_dir>` | catches a plan that cannot be built as written, or that rebuilds what the code already has, before the tasks are written from it. EGM's own review-loop recommends exactly these reviewers for implementation plans; `codebase_details` has no standard of its own here (unconfirmed whether the loop needs one: check the first run) |
 | **3. Tasks review** | After `/speckit-tasks`, before the first phase's rule 1 ask | `/egm:egm-review-loop` with TargetFile `<feature>/tasks.md`, SemanticTarget `full file`, Reviewers `implementation_readiness`, Standards `implementation_readiness: implementation-readiness-standard`, GoldfishContext `<feature>/spec.md, <feature>/plan.md, <feature>/contracts/` | flags tasks that leave a design decision to the implementer — the cause of most "Decisions needed" stops in `dev-tests` |
-| **4. Drift** | `release`: before the feature branch is merged to `<main_branch>` / tagged; `handoff`: also at every session handoff | `/egm:egm-drift-report <feature>/` | lists where the spec, plan or contracts no longer match the code; the user decides which side to change |
+| **4. Drift** | `release`: before the feature branch is merged to `<main_branch>` / tagged; `handoff`: also at every session handoff, only if the documents or `<src_dir>` changed since the hash on the **EGM** line (`handoff` skill, step 5) | `/egm:egm-drift-report <feature>/` + "Check only spec.md, plan.md, data-model.md and contracts/ against the code in `<src_dir>`. Skip tasks.md, progress.md and agent-reports/. Write the report to `<feature>/drift/<date>_DRIFT_REPORT.md`." | lists where the spec, plan or contracts no longer match the code; the user decides which side to change (code intentional → update the document; design violated → a task) |
 
 Gate 1's approved `design_draft.md` is the description given to `/speckit-specify`. EGM has no
 task breakdown; Spec Kit still writes `plan.md` and `tasks.md`.
@@ -47,12 +53,14 @@ before it.
 - The user applies (or rejects) the findings in EGM's own resolve step. If a finding changes the
   spec, plan or tasks, it is written there, never only in chat (rule 10: the spec decides).
 - Record the gate in `progress.md` "Start here", line **EGM**:
-  `EGM: design ✅ (2026-11-20) · spec ✅ · tasks ⏳ · drift —` (✅ done, ⏳ due, — off/not yet,
+  `EGM: design ✅ (2026-11-20) · spec ✅ · plan ✅ · tasks ⏳ · drift —` (✅ done, ⏳ due, — off/not yet,
   ⏭ skipped by the user with the reason).
 - A gate re-opens when its document changes substantially (a new user story, a re-run of
   `/speckit-tasks`): mark it ⏳ again and mention it at the next rule 1 ask.
 
 ## Cost
 
-Each EGM review starts several reviewer agents in fresh context. Gates 2 and 3 on every feature
-add up; turn them off one by one in the config for small features or projects.
+Each EGM review starts several reviewer agents in fresh context, and gates 2 and 3 run on every
+feature. That cost is accepted: a document finding fixed before the plan or the first task is far
+cheaper than the same finding in code. For a small feature the user may skip a single gate
+(⏭ with the reason); the config cannot.

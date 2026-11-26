@@ -29,11 +29,12 @@ Formerly `lead-dev-qa` (renamed in v1.0.0, see [Upgrading from lead-dev-qa](#upg
 | **dev-tests** | Sonnet | writes the failing tests for `[tests]` tasks; a hook lets it write only under the tests folder |
 | **qa** | Opus, medium effort | reviews every agent task: bugs, spec requirements, constitution, test quality, full suite; can't edit |
 
-Four skills:
+Six skills:
 
 | Skill | When |
 |---|---|
 | `/crew:setup` | once per project: requirements checklist, `.claude/workflow.yaml`, `CLAUDE.md` line, `progress.md` |
+| `/crew:feature <idea>` | a new feature, from the idea to a ready `tasks.md`: the constitution check, the EGM design gate (when the feature needs one), specify, clarify, EGM spec review, plan, tasks, EGM tasks review and analyze, walked in order: the lead hands you each Spec Kit / EGM command (user-only, so you run it) with its parameters filled in, checks the result and does the rest itself; it resumes where it stopped and ends at the `/speckit-implement` line |
 | `/crew:workflow` | the rules the lead follows during `/speckit-implement` (loaded automatically via the `CLAUDE.md` line) |
 | `/crew:intake #N` | turn an issue that `/triage` marked ready into Spec Kit work (tasks or a new spec) |
 | `/crew:retake` | start of a session or after a break: reads `progress.md`, the graphify report, the workflow rules, the constitution and the feature's specs, checks what is in flight, then lists the pending tasks and proposes the next one (read-only, dispatches nothing) |
@@ -195,17 +196,24 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 # start of a session or after a break
 /crew:retake                        # where work stopped, due EGM gates, pending tasks, proposed next task
 
-# new feature
-/egm:egm-brainstorm <idea>                 # EGM gate 1 (optional): design-heavy features only, concepts_brief.md
+# new feature: one command runs all the lines below in order (`/crew:feature <idea>`);
+# the lead walks the steps in order and hands you each command below with its parameters
+# filled in (Spec Kit and EGM commands are user-only, so you run them); it checks the result,
+# does the rest itself and resumes where it stopped
+/crew:feature <idea>
+# what it runs, for reference:
+/speckit-constitution                      # step 0: only if the constitution is missing or still the template
+/egm:egm-brainstorm <idea>                 # EGM gate 1: for features that need a design (design_before_specify), concepts_brief.md
 /egm:egm-draft                             #   design_draft.md, section by section
 /egm:egm-review design_draft.md            #   fresh-eyes review (5 phases)
 /egm:egm-resolve                           #   pick the findings to fix; the approved draft feeds /speckit-specify
 /speckit-specify <feature description>     # spec.md
 /speckit-clarify                           # optional: tighten the spec
-/egm:egm-review-loop                       # EGM gate 2 (optional): spec.md, zoom out + comprehension
+/egm:egm-review-loop                       # EGM gate 2 (required): spec.md, zoom out + comprehension
 /speckit-plan                              # plan.md, research.md, data-model.md, contracts/
+/egm:egm-review-loop                       # EGM gate 2b (required): plan.md, implementation readiness + codebase details
 /speckit-tasks                             # tasks.md, tag tasks [light] / [tests] where it fits
-/egm:egm-review-loop                       # EGM gate 3 (optional): tasks.md, implementation readiness
+/egm:egm-review-loop                       # EGM gate 3 (required): tasks.md, implementation readiness
 /speckit-analyze                           # cross-check spec / plan / tasks once
 
 # build, phase by phase
@@ -216,13 +224,15 @@ after you agree. The opposite direction (tasks → issues) is Spec Kit's `/speck
 "save everything, commit, push and clear"  # the lead runs the handoff: fresh session (claude-handoff) or /clear
 
 # release
-/egm:egm-drift-report <specs_dir>/<feature>/   # EGM gate 4 (optional): spec vs code before merging
+/egm:egm-drift-report <specs_dir>/<feature>/   # EGM gate 4 (required): spec vs code; at every handoff when the docs or src changed
+                                               # (drift_report: handoff, the default), narrowed to spec/plan/data-model/contracts
 # then merge the feature branch to main (PR) and tag vX.Y.Z
 ```
 
-The `/egm:` lines run only when `.claude/workflow.yaml` has an `egm:` block (`setup` step 8); the
-lead stops at each gate and writes out the exact command, with the parameters filled in
-(`skills/workflow/references/egm.md`). EGM skills are user-only, so you type them.
+The `/egm:` gates are part of the workflow (the `egm` plugin is required, `setup` R14); the
+lead hands you each gate's command with the parameters filled in (`skills/workflow/references/egm.md`).
+EGM's and Spec Kit's slash skills are marked user-only, so the lead cannot run them: you run each
+one when the lead asks, tell it when it is done, and it checks the result and continues.
 
 Next session: with `claude-handoff` it is already running in the background (`claude agents` to
 open it); otherwise start with `/crew:retake`, or open `<feature>/progress.md`, whose
@@ -258,7 +268,7 @@ Typical prompts during a run:
 | `max_fix_rounds` | QA FAIL rounds before the lead stops and asks you | `3` |
 | `autonomy` | `gated` (default): the lead asks before each phase and each commit; `auto`: it skips those two OKs and commits locally after QA passes, but still stops on the hard stops of rule 17 | `auto` |
 | `known_facts` | one-line facts every agent must respect (library quirks, conventions) | `- "Never call X on an existing Y"` |
-| `egm` | optional EGM gates (rule 14): `design_before_specify` ask/always/never, `review_spec`, `review_tasks` true/false, `drift_report` never/handoff/release; omit = no gates | `review_tasks: true` |
+| `egm` | EGM gates are required (rule 14); only chooses when two run: `design_before_specify` ask/always, `drift_report` handoff/release | `drift_report: handoff` |
 
 The template with comments is `skills/setup/templates/workflow.yaml`.
 
@@ -331,8 +341,8 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
   - Skills — <https://code.claude.com/docs/en/skills>
 - `npx skills` CLI — <https://github.com/vercel-labs/skills>
 - `tdd`, `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff`, `triage`, `setup-matt-pocock-skills` skills — <https://github.com/mattpocock/skills> (`triage`: <https://www.skills.sh/mattpocock/skills/triage>) (`claude-handoff`: <https://www.skills.sh/mattpocock/skills/claude-handoff>)
-- EGM (optional document-review gates: design before `/speckit-specify`, `spec.md`, `tasks.md`,
-  drift before release; `egm:` in `.claude/workflow.yaml`, workflow rule 14,
+- EGM (required document-review gates: design before `/speckit-specify`, `spec.md`, `plan.md`, `tasks.md`,
+  drift at handoff or release; `egm:` in `.claude/workflow.yaml`, workflow rule 14,
   `skills/workflow/references/egm.md`) — <https://github.com/google/elephant-goldfish-model>
   (separate plugin: `claude plugin marketplace add google/elephant-goldfish-model` then
   `claude plugin install egm@egm`)

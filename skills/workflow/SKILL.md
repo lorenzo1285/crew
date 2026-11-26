@@ -42,8 +42,10 @@ config values.
 ## Where tasks come from
 
 - **Spec Kit**: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` writes `<feature>/tasks.md`.
-  - **EGM gates** (optional, `egm:` in the config, rule 14): EGM (google/elephant-goldfish-model,
-    a separate plugin) reviews the documents at four points — design before `/speckit-specify`,
+  `/crew:feature <idea>` runs this whole sequence, with the EGM gates and `/speckit-analyze`, in
+  one command (`skills/feature`).
+  - **EGM gates** (required, rule 14): EGM (google/elephant-goldfish-model,
+    a separate plugin) reviews the documents at five points — design before `/speckit-specify`, `plan.md`,
     `spec.md`, `tasks.md`, and drift before release. Its reviewed `design_draft.md` is the input
     to `/speckit-specify`; Spec Kit still writes `plan.md` and `tasks.md`.
 - **GitHub issues** (projects that receive them): the user runs `/triage` (mattpocock/skills) to
@@ -63,6 +65,13 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
    agent and wait for approval (under `autonomy: auto`, rule 17: state the plan in one line and
    go on). Every question to the user says where it comes from, what the
    answer changes and gives a small concrete example, then the options. One question at a time.
+   - **Every phase has a goal before its first dispatch.** The phase heading in `tasks.md` carries
+     three lines: **Goal** (what is true when the phase is done), **Covers** (the FR / SC items it
+     makes true) and **Done when** (one check you can run or see). For a user-story phase copy them
+     from the story in `spec.md` (its outcome, its FRs / SCs, its independent test or acceptance
+     scenarios): do not write a new goal. For a phase with no story (setup, foundational), propose
+     one (what the later phases depend on) and get the user's OK. No goal, no dispatch. Name the
+     goal in the ask and put it on the **Goal** line of `progress.md`.
 
 2. **Foundation stays with the lead.** Tasks every other task depends on, or that need decisions
    made in conversation, are done in the main session, not by agents.
@@ -198,16 +207,17 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     report, these rules, the constitution and the feature's specs, checks what is in flight, and lists
     the pending tasks with a proposed next one. It is read-only; the rule 1 ask still comes before any
     agent is launched. It is the counterpart of rule 11 (`handoff` ends a session, `retake` starts one).
-14. **EGM gates.** If the config has an `egm:` block, read
-    [`references/egm.md`](references/egm.md) and stop at each gate it turns on: design (before
-    `/speckit-specify`), spec review (before `/speckit-plan`), tasks review (before the first
-    phase's rule 1 ask) and drift (before release, or at handoff). **You run each gate yourself**
-    by launching the EGM reviewer agents the gate names (`egm:egm-synthesizer` coordinating the
-    reviewers, with the target file, reviewers and standards from `references/egm.md`), then record
-    the gate on the **EGM** line of `progress.md`. If those agents cannot be launched, or the gate
-    is a user-only skill you cannot call (e.g. brainstorm / resolve), write out the exact command
-    for the user to type and wait. Findings that change the spec, plan or tasks are written there
-    (rule 10); one that changes what the feature means goes to the user first.
+14. **EGM gates (required).** Read [`references/egm.md`](references/egm.md) and stop at each gate:
+    design (before `/speckit-specify`, for a feature that needs one), spec review (before
+    `/speckit-plan`), plan review (gate 2b, before `/speckit-tasks`), tasks review (before the first
+    phase's rule 1 ask) and drift (at handoff, or before release). Only the user can skip a gate, for
+    one feature, recorded ⏭ with the reason; no config key turns a gate off. If the `egm` plugin is
+    not enabled, stop and say so. EGM's slash skills are user-only: you cannot call them or replicate
+    them. **Hand each one to the user**: say why the gate is here, write the exact command from
+    `references/egm.md` with its parameters filled in, ask the user to run it and wait. Then check
+    the output, record the gate on the **EGM** line of `progress.md`, and write the findings that
+    change the spec, plan or tasks into those files (rule 10); one that changes what the feature
+    means goes to the user first. `/crew:feature` does this in order for a new feature.
 
 15. **Test scope.** `test_scope` in the config says how much of the suite runs per task.
     - **`full` (default, the old behavior):** `<test_command>` at every task: dev agents before
@@ -227,8 +237,10 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
         impacted set cannot be told (a new module nobody imports yet) runs the full suite.
       - The project's `CLAUDE.md` may override this rule (the project text wins).
 
-16. **Spec Kit commands are the lead's to run.** Agents never run them (they cannot edit
-    `spec.md`, `plan.md` or `tasks.md`, and cannot ask the user). You run them at these points:
+16. **Spec Kit commands are handed to the user at the right moment.** Agents never run them (they
+    cannot edit `spec.md`, `plan.md` or `tasks.md`, and cannot ask the user), and the Spec Kit skills
+    are user-only, so you do not run them either: hand each one over as in rule 14 (why, the exact
+    command, wait, check the result). The moments:
     - **`/speckit-analyze` before each phase's first dispatch** (before the rule 1 ask), but only
       when `spec.md`, `plan.md` or `tasks.md` changed since the last run: the **Analyze** line of
       `progress.md` holds the short hash of the last commit that touched them
@@ -243,9 +255,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       - Run it once per phase start, not again after each fix.
     - **`/speckit-clarify`** when an agent's "Decisions needed" is not answered by the spec and the
       user has answered it: write the answer into the spec through the command, not only in chat.
-    - If a command cannot be called as a skill, open its file in the project (`.claude/skills/` or
-      `.claude/commands/`) and follow it; if it is still not runnable, tell the user the exact
-      command to type.
+    - **Command names:** `/speckit-<name>` when the project has `.claude/skills/speckit-*`,
+      `/speckit.<name>` when it has `.claude/commands/speckit.*.md`: check which before writing it.
 
 17. **Autonomy.** `autonomy` in the config: `gated` (default) or `auto`.
     - **`auto` skips exactly two OKs**: the rule 1 ask (state the plan in one line, then dispatch)
@@ -262,6 +273,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
          user asking for the push.)
     - **Under `auto`, say what you did.** Each commit's message and `progress.md` already record
       it; at a phase end give the user one short summary (tasks done, QA rounds, anything skipped).
+    - **`auto` does not change who runs Spec Kit and EGM commands:** they are user-only, so you
+      hand each one to the user (rules 14 and 16) in both modes.
     - The project's `CLAUDE.md` may override this rule (the project text wins).
 
 18. **Git workflow.** One branch per phase, one commit per task, one branch per outside issue.
@@ -271,9 +284,14 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       `<main_branch>`. The `Branch:` field of `progress.md` names it. Nothing is committed on
       `<main_branch>` directly.
     - **Commit per task** (rule 7), on that branch.
-    - **Phase end.** Run the full suite and record the counts in `progress.md` (rule 15), then
-      propose the pull request: title, body (tasks done, QA rounds, suite counts, EGM and analyze
-      state) and target `<main_branch>`. Opening and merging it is a hard stop for the user
+    - **Phase end.** Run the full suite and record the counts in `progress.md` (rule 15). Then
+      **check the phase goal**: run or verify the **Done when** item, and list each **Covers** item
+      as met and tested / in progress / not started, with any work that matched no task of the
+      phase (drift). Show this to the user. A **Covers** item "not started" or a failed **Done
+      when** means the phase is not finished: say so, and do not propose the PR until the user
+      decides (finish it, or move the item to a later phase in `tasks.md`). Then
+      propose the pull request: title, body (goal, tasks done, QA rounds, suite counts, goal check,
+      EGM and analyze state) and target `<main_branch>`. Opening and merging it is a hard stop for the user
       (rule 17); you never merge it.
     - **The next phase waits for the merge.** Start phase N+1's branch from the updated
       `<main_branch>` only after phase N's PR is merged. Do not stack phase branches unless the

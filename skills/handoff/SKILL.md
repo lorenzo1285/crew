@@ -29,9 +29,23 @@ without asking again. Read `.claude/workflow.yaml` for `<test_command>` and `<ma
    lead-only task, or step 2's `progress.md` commit). The next session is required to read
    `graphify-out/GRAPH_REPORT.md` before it searches any source file, so it must describe the code
    as it stands at handoff, not as of the last task. A project with no `graphify-out/` skips this.
-   **EGM drift.** If the config has `egm: drift_report: handoff`, write out
-   `/egm:egm-drift-report <feature>/` for the user to type before pushing, and record it on the
-   **EGM** line of `progress.md`.
+   **EGM drift** (gate 4, required). If `egm: drift_report` is `handoff` (the default; with
+   `release` do this at release instead), run this after steps 1–4 so the tree is committed and clean (work half done is not drift):
+   - **Only if something changed.** Compute
+     `git log -1 --format=%h -- <feature>/spec.md <feature>/plan.md <feature>/data-model.md <feature>/contracts/ <src_dir>`
+     and compare it with the hash on the **drift** part of the **EGM** line of `progress.md`. Same
+     hash = skip, and say so.
+   - **Otherwise hand it to the user** (the skill is user-only, so you cannot run it; rule 14),
+     narrowed to the design documents: `/egm:egm-drift-report <feature>/` with the instruction
+     "Check only spec.md, plan.md, data-model.md and contracts/ against the code in <src_dir>. Skip
+     tasks.md, progress.md and agent-reports/. Write the report to
+     <feature>/drift/<date>_DRIFT_REPORT.md." Wait for the user to run it.
+   - **After it runs**, if the report landed elsewhere move it to `<feature>/drift/`; record
+     `drift ✅ (<hash>)` on the **EGM** line (⏭ with the reason if the user skips); commit the report
+     and the `progress.md` change with the other handoff changes. List each finding for the user:
+     the code change was intentional → update the document; the design was violated → make it a
+     task (rule 10, and rule 17 stop 1 when the fix changes what the feature means).
+   - It reads every document and the code each run, so the changed-only check keeps it cheap.
 6. **Push.** `git push origin <feature branch>` (never `<main_branch>` directly). Check that
    `git status -sb` no longer shows `ahead N`.
 7. **Report.** List the commits pushed, what stays local only, and the command for the next

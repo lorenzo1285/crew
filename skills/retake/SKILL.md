@@ -42,11 +42,13 @@ Run the steps in order. Independent reads go in one parallel batch.
      waiting on the user (`[user]` tag, approval, a decision), or needs a live deploy/other
      external event;
    - **routing** under rule 3 (`dev`, `dev-light`, `dev-tests`, lead-only, user action);
-   - **EGM gates**: if the config has an `egm:` block, read the **EGM** line of `progress.md`
+   - **EGM gates** (required): read the **EGM** line of `progress.md`
      and list any gate that is due (⏳) before the next task, with the command for the user
      (`workflow` rule 14, `references/egm.md`). An older `progress.md` may have no EGM line: then
-     treat every gate the config turns on as due (⏳), say the line was missing, and add it at the
-     next commit gate. The user can mark a gate ⏭ with a reason;
+     treat every gate as due (⏳), say the line was missing, and add it at the
+     next commit gate. The user can mark a gate ⏭ with a reason. If `<feature>/drift/` holds a
+     drift report newer than the last commit that settled it, list its open findings (workflow
+     rule 14, `handoff` step 5);
    - **Analyze**: read the **Analyze** line of `progress.md` (an older file may not have it: treat
      that as "never run"). If the hash there differs from
      `git log -1 --format=%h -- <feature>/spec.md <feature>/plan.md <feature>/tasks.md`, say
