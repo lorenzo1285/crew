@@ -39,6 +39,9 @@ precommit_command: ""
 
 max_parallel_agents: 3
 max_fix_rounds: 3
+# Most out-of-scope findings qa lists per task (workflow rule 12). Real pre-existing bugs found
+# beyond this are dropped from the report; they never become tasks of the open phase.
+qa_max_out_of_scope: 2
 
 # gated (default): the lead asks your OK before each phase (rule 1) and before each commit (rule 7).
 # auto: the lead skips those two OKs and commits locally after qa passes. It still stops for the

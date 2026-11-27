@@ -33,6 +33,7 @@ of this plugin (or ask the user to). It names, among other things:
 | `precommit_command` | fast checks on changed files (`{files}`); `""` = none | `pre-commit run --files {files}` |
 | `max_parallel_agents` | agents running at once | `3` |
 | `max_fix_rounds` | QA FAIL rounds before you stop and ask the user | `3` |
+| `qa_max_out_of_scope` | most out-of-scope findings `qa` lists per task (rule 12); missing = `2` | `2` |
 | `autonomy` | `gated` (default; missing = `gated`): you ask at rules 1 and 7. `auto`: you skip those two OKs, still stopping on the hard stops of rule 17 | `auto` |
 
 Below, `<feature>` is the active feature folder (`<specs_dir>/<NNN-name>/`, the one the
@@ -188,26 +189,44 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     clear"), run the `handoff` skill of this plugin. The request itself is the OK to commit and push.
 
 12. **`qa`'s out-of-scope findings are the lead's to triage, not the dev agent's to fix.** `qa`
-    reports these separately (its check 8), tagged `out-of-scope`, never folded into the task's
-    PASS/FAIL. Bring each one to the user with a concrete trace (not just prose — see the
-    surface-adjacent-bugs pattern) and let them choose: fix it in-scope now (as its own task, or
-    folded into this one if the user says so), file it separately, or ignore it. Do not send it to
-    the dev agent on your own judgment.
+    reports these separately (its check 8), tagged `out-of-scope` and `kind 1 / 2 / 3`, never folded
+    into the task's PASS/FAIL. **You decide where each goes with the scope freeze test below; you
+    bring only the borderline ones to the user**, with a concrete trace and your recommendation.
+    Do not send one to the dev agent on your own judgment, except kind 1.
+    - **Scope freeze (once `tasks.md` has the phase's tasks, the phase scope is frozen).** A finding
+      enters the open phase only if it blocks it: it makes a task's acceptance criteria, the
+      phase's **Done when** or one of its **Covers** items fail. You apply that test yourself and
+      say which clause it hit. Everything else stays out of the phase, whatever its severity:
+      - **kind 1** (fixing it breaks existing fixtures): the same dev agent completes the fixtures,
+        no assertion changed, every line justified. No question to the user.
+      - **kind 2** (a real pre-existing bug): draft a GitHub issue (below). Not a task of this phase,
+        not a line in `progress.md`, no standing "issues branch".
+      - **kind 3** (needs a product or design decision): ask the user once, one question with a
+        recommendation (rule 10 first).
+      - **Borderline** (you cannot tell whether it blocks): ask the user once, with the clause in
+        doubt and your recommendation.
     - **`spec-gap` findings** (the spec is silent or the spec and plan contradict each other) are
       also yours, never the dev agent's. Treat them like a "Decisions needed": check the spec first
       (rule 10), else ask the user, then write the answer into the spec (rule 16 `/speckit-clarify`)
       and send it to the agent as a "User decisions" line if code or tests must change.
-    - **Keep the list short.** Before showing out-of-scope findings, drop any whose trace does not
-      pass through code this task changed, and merge those with the same root cause. Show the user
-      one list per task (not one message each), recommending "ignore" for anything cosmetic. A
-      `qa` report with more than 3 out-of-scope items or 5 minors means the scope fence was not
-      applied: send it back to `qa` once to trim it, not to the dev agent.
-    - **One issue per root cause, never per finding.** Suggest filing only what the user chose to
-      file, grouped by cause.
-    - **If "file it" and the project tracks GitHub issues**: suggest the user open an issue and run
-      `/triage` on it (mattpocock/skills). The lead never files the issue or runs `/triage` itself —
-      both are the user's action (`triage` is `disable-model-invocation: true`; no model can call
-      it). A triaged issue re-enters this workflow normally via `/crew:intake #N`.
+    - **Keep the list short.** Before acting on out-of-scope findings, drop any whose trace does not
+      pass through code this task changed, and merge those with the same root cause. A `qa` report
+      with more than `qa_max_out_of_scope` out-of-scope items or more than 5 minors means the scope
+      fence was not applied: send it back to `qa` once to trim it, not to the dev agent.
+    - **Known issues in every `qa` request.** Before each `qa` request run `gh issue list --state
+      open --json number,title` (read-only) and paste the result as `Known issues`, so `qa` does
+      not report what is already filed. No GitHub in the project: `none`.
+    - **Draft the issue, the user approves, then you post.** For each kind 2 root cause (one issue
+      per root cause, never per finding) show the draft: title, the concrete trace (file:line,
+      input, wrong result), the task that surfaced it, and the label `bug` or `enhancement`. Post
+      it with `gh issue create` only after the user's OK (outward-facing, rule 17), without a state
+      label: **the user runs `/triage`** (mattpocock/skills) for that; you never run it
+      (`triage` is `disable-model-invocation: true`). Start the body with
+      `> *This was generated by AI during QA.*`.
+    - **Issues are fixed at the next phase start, not inside this phase.** When the phase's PR is
+      merged and you open the next phase (rule 18), list the open issues, recommend which fit the
+      next phase's goal, and let the user pick; each picked one enters through `/crew:intake #N`
+      into that phase's `tasks.md` **before** the phase is frozen.
 
 13. **Session start: retake.** When the user opens a session or resumes after a break ("retake",
     "where were we", "continue"), run the `retake` skill first: it reads `progress.md`, the graphify
@@ -273,7 +292,9 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
     - **Hard stops, in both modes. Stop and bring it to the user when:**
       1. the spec is silent on a product question (a "Decisions needed" the spec does not answer,
          or `BLOCKED: decision needed`), or a fix would change what the feature means;
-      2. `qa` reports an `out-of-scope` or `spec-gap` finding (rule 12);
+      2. `qa` reports a `spec-gap`, or an out-of-scope finding that is kind 3 or borderline for the
+         scope freeze test (rule 12); kind 1 and kind 2 are handled without stopping, except that
+         posting a drafted issue still needs the user's OK (stop 4);
       3. `<max_fix_rounds>` is reached (rule 6);
       4. the action is outward-facing or hard to reverse: opening or updating a PR, posting to
          GitHub, `git push`, force-push, anything on `<main_branch>`. (Handoff, rule 11, is the
@@ -302,7 +323,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       (rule 17); you never merge it.
     - **The next phase waits for the merge.** Start phase N+1's branch from the updated
       `<main_branch>` only after phase N's PR is merged. Do not stack phase branches unless the
-      user says so.
+      user says so. At that start, offer the open issues for the phase (rule 12) before its
+      `tasks.md` is frozen.
     - **Issue branch for work outside the phase** (a GitHub issue, or a `qa` out-of-scope finding
       the user chose to file, rule 12): its own branch `fix/<N>-<short-name>` (or
       `feat/<N>-...`) from the latest `<main_branch>`, one issue per branch, with its own PR. It

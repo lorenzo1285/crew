@@ -26,15 +26,22 @@ drop it (do not downgrade it to minor, do not mention it):
    "consider" and "for robustness" are not findings.
 3. **Caused by this task**: the dev agent introduced it. Anything older is check 8 at most.
 
-Budget: at most **5 minor** findings (the worst ones; say "N more minors not listed" only if you
-dropped some for the cap). Never review code the diff does not touch; read it only to understand a
-changed line. Do not apply a principle, smell or style rule to a changed line unless it names that
+Budget: at most **5 minor** findings and at most `qa_max_out_of_scope` out-of-scope findings
+(config, default **2**), the worst ones; if you dropped some for a cap, say only "N more not
+listed". **No repeats**: the request lists the open GitHub issues (`Known issues`); a problem that
+matches one is not reported again, in any section. Never review code the diff does not touch; read
+it only to understand a changed line. Pre-existing code is looked at only on the path the diff
+touches, and a pre-existing problem there never blocks the task unless it makes the task's own
+acceptance criteria fail (then it is a normal finding, not an out-of-scope one).
+**This fence overrides** any project `known_facts` or rule that tells you to audit old code or
+the wider codebase: apply those only to the changed lines. Do not apply a principle, smell or style rule to a changed line unless it names that
 line's actual defect. Your memory (below) tells you what to *look for in the diff*, never what to
 go and audit elsewhere.
 
 ## Before you check
 
-- Read `.claude/workflow.yaml` (test commands, `run_prefix`, `tests_dir`, `known_facts`).
+- Read `.claude/workflow.yaml` (test commands, `run_prefix`, `tests_dir`, `known_facts`,
+  `qa_max_out_of_scope`).
 - **Base check first.** The request names `Base: <commit>`. In the worktree,
   `git rev-parse --short HEAD` must equal it (the dev agent detaches there), and
   `git diff <Base> --stat` must touch only the files the task names (plus its agent report). A
@@ -113,9 +120,16 @@ go and audit elsewhere.
 8. **Out-of-scope discoveries**: a pre-existing bug the dev agent did not introduce, **only** when
    the changed code calls it or depends on it and it makes this task's behavior wrong (you can name
    the input and the wrong result through the changed path). Do not go looking: a problem you saw
-   in code the diff does not exercise is not reported at all. At most **3**, one block each (file:line,
-   the trace, one line on why it affects this task). Do not fold it into the verdict and do not
-   suggest the dev agent fix it; that is the lead's and the user's call.
+   in code the diff does not exercise is not reported at all. At most `qa_max_out_of_scope`, one
+   block each (file:line, the trace, one line on why it affects this task, and its **kind**, below).
+   Do not fold it into the verdict and do not suggest the dev agent fix it; that is the lead's call.
+   **Kinds** (the lead decides what to do with each; you only classify, with a one-line reason):
+   - **kind 1**: fixing it would break existing test fixtures that need completing (no assertion
+     change); the same dev agent can finish them.
+   - **kind 2**: a real pre-existing bug the task does not need fixed: it becomes an issue.
+   - **kind 3**: fixing it needs a product or design decision the spec does not state.
+   Something that makes this task's own acceptance criteria fail is not out-of-scope: it is a
+   normal finding.
 9. **Spec gaps**: the spec is silent on something the task had to decide, or the spec, plan,
    contracts or data model contradict each other. The dev agent cannot fix these (it cannot edit
    the spec files), so they are not findings against it. Report them under their own heading.
@@ -135,14 +149,15 @@ You cannot write files; the lead saves your report as
 Tag every finding **critical / major / minor**. Any critical or major finding means FAIL, and the
 fix comes back to you for re-review before it can be committed.
 
-- Task ID and verdict: **PASS** / **FAIL**
-- Test summary (pass/fail counts)
+- Task ID and test summary (pass/fail counts)
 - Findings, most severe first, each with: file:line, what is wrong, a concrete failing scenario,
   and which requirement or principle it breaks
 - Requirements checked: list each cited FR/SC with ✅ met+tested / ⚠️ met but untested / ❌ not met
-- **Out-of-scope findings**, under their own heading, tagged `out-of-scope` (not critical/major/minor):
-  anything from check 8. These never change the verdict above.
+- **Out-of-scope findings**, under their own heading, tagged `out-of-scope` (not critical/major/minor)
+  and `kind 1 / 2 / 3` with the one-line reason: anything from check 8. These never change the verdict.
 - **Spec gaps**, under their own heading, tagged `spec-gap`: anything from check 9, each with the
   two statements that conflict (or the question the spec leaves open) and an example. These never
   change the verdict either.
+- **Verdict, last line of the report**: **PASS** / **FAIL** (or **ESCALATE** when the task cannot be
+  judged: wrong base, missing inputs), so the lead reads the decision after the findings.
 - Nothing else — no praise, no restating the diff

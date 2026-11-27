@@ -9,7 +9,8 @@ metadata:
 # Retake
 
 Orient the lead session before any work. This skill only reads and reports: it does not edit
-files, commit, dispatch agents or start a task. The user approves the next step (`workflow` rule 1).
+files, commit, dispatch agents or start a task. The user approves the next step (`workflow` rule 1),
+unless `autonomy: auto` (step 8).
 Optional argument: a feature folder (`003-deployment`) or a task ID; without it, use the active
 feature the project's `CLAUDE.md` points to.
 
@@ -62,4 +63,10 @@ Run the steps in order. Independent reads go in one parallel batch.
    - the pending list from step 7, in the order to do them;
    - the proposed next task with its routing and base commit, as the rule 1 ask, and the one
      question the user must answer if there is one (with a recommendation).
-   Then wait for the user. Do not dispatch, edit, commit or push.
+   - at a phase start (the previous phase's PR is merged, the next phase has no tasks done), the
+     open GitHub issues (`gh issue list --state open`, read-only) with a recommendation of which fit
+     the phase goal, for `/crew:intake` before its `tasks.md` is frozen (`workflow` rule 12).
+   Then wait for the user. Do not dispatch, edit, commit or push. **Under `autonomy: auto`**
+   (`workflow` rule 17) the proposed next task is the one-line plan of rule 1: after the report,
+   go on with it instead of waiting, unless a hard stop applies. Starting a new phase and its PR
+   still wait for the user.
