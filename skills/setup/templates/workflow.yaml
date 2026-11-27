@@ -20,6 +20,14 @@ run_prefix: "uv run"
 add_dependency: "uv add <package>"
 
 main_branch: main
+# Branch name patterns (workflow rule 18). {feature} = Spec Kit folder (003-deployment),
+# {phase} = phase number, {task} = task ID from tasks.md (T014), {issue} = GitHub number,
+# {slug} = at most 4 lowercase words joined by hyphens. Delete the block for the old behavior
+# (phase branch only, no task branches).
+branches:
+  phase: "phase/{feature}-p{phase}-{slug}"
+  task: "task/{feature}-{task}-{slug}"
+  issue: "issue/{issue}-{slug}"
 # Spec Kit feature folders: <specs_dir>/<NNN-feature>/ with spec.md, plan.md, tasks.md.
 specs_dir: specs
 constitution: .specify/memory/constitution.md

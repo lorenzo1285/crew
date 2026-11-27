@@ -92,7 +92,8 @@ and the last task that completes the feature carries `Fixes #N`.
 - **Commits**: the commit of the task that resolves the issue says `Fixes #N` in its body
   (GitHub closes the issue when it reaches the default branch); earlier commits say `(#N)`.
 - **Branch** (`workflow` rule 18): an issue that is not part of the current phase gets its own
-  branch `fix/<N>-<short-name>` (or `feat/<N>-...`) from the latest `<main_branch>`, with its own PR.
+  branch `branches.issue` (default `issue/<N>-<slug>`) from the latest `<main_branch>`, with its own
+  PR; the `[tests]` commit comes first, then the fix.
   Keep it in the phase branch only if it blocks the phase or edits the same files.
 - **progress.md**: Done rows of these tasks mention `#N`.
 - **GitHub**: changing labels or posting a comment (e.g. "planned as T0xx–T0yy in
