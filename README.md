@@ -267,6 +267,7 @@ Typical prompts during a run:
 | `precommit_command` | fast checks on changed files, `{files}` replaced; `""` = none | `pre-commit run --files {files}` |
 | `max_parallel_agents` | agents at once | `3` |
 | `max_fix_rounds` | QA FAIL rounds before the lead stops and asks you | `3` |
+| `qa_max_out_of_scope` | most out-of-scope findings `qa` lists per task; they become issues, never tasks of the open phase (rule 12) | `2` |
 | `autonomy` | `gated` (default): the lead asks before each phase and each commit; `auto`: it skips those two OKs and commits locally after QA passes, but still stops on the hard stops of rule 17 | `auto` |
 | `known_facts` | one-line facts every agent must respect (library quirks, conventions) | `- "Never call X on an existing Y"` |
 | `egm` | EGM gates are required (rule 14); only chooses when two run: `design_before_specify` ask/always, `drift_report` handoff/release | `drift_report: handoff` |

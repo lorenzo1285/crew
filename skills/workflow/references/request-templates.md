@@ -31,6 +31,8 @@ Phase goal: <same line as in the dev request>
 Worktree: <path>  Branch: <branch>  Base: <commit the dev agent detached to>
 Dev report: <worktree>/<feature>/agent-reports/<TASK_ID>-dev[-rN].md
 Requirements to verify: <FR/SC/scenarios>
+Known issues: <open GitHub issues, "#N title" one per line, from the lead's `gh issue list`; "none" if the project has no issues>
+Scope: review `git diff <Base>` only (agents/qa.md "Scope fence"); nothing outside it unless a changed line calls it
 Tests to run: <full suite | the impacted files from the dev request, plus anything the diff touches that they miss>   (rule 15; omit when test_scope is full)
 [Re-review round: previous QA report at <feature>/agent-reports/<TASK_ID>-qa[-rN].md]
 ```
