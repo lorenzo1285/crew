@@ -84,8 +84,8 @@ parameters above are copied from `references/egm.md`; if they differ, that file 
 
 ## Step 9: branch and hand over
 
-1. **Branch** (rule 18): work for phase 1 goes on `<NNN-feature>/phase-1` (or the project's own
-   naming) from the latest `<main_branch>`. Spec Kit may already have created a feature branch at
+1. **Branch** (rule 18): work for phase 1 goes on the `branches.phase` name (default
+   `phase/<NNN-feature>-p1-<slug>`) from the latest `<main_branch>`. Spec Kit may already have created a feature branch at
    step 2: if its name differs, say so and ask once which to use. Creating a local branch is fine;
    pushing is a hard stop.
 2. **Commit the documents** (`spec.md`, `plan.md`, `tasks.md`, `progress.md` and what Spec Kit wrote

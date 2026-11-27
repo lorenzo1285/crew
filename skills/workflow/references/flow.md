@@ -65,28 +65,28 @@ PR (rule 17). The next phase starts only after the previous PR is merged.
 ```mermaid
 gitGraph
     commit id: "main"
-    branch "001-feat/phase-1"
-    checkout "001-feat/phase-1"
+    branch "phase/001-feat-p1-core"
+    checkout "phase/001-feat-p1-core"
     commit id: "T001"
     commit id: "T002"
     commit id: "T003 (phase end: full suite)"
     checkout main
-    merge "001-feat/phase-1" tag: "PR 1 (you merge)"
-    branch "001-feat/phase-2"
-    checkout "001-feat/phase-2"
+    merge "phase/001-feat-p1-core" tag: "PR 1 (you merge)"
+    branch "phase/001-feat-p2-api"
+    checkout "phase/001-feat-p2-api"
     commit id: "T004"
     checkout main
-    branch "fix/17-empty-list"
-    checkout "fix/17-empty-list"
+    branch "issue/17-empty-list"
+    checkout "issue/17-empty-list"
     commit id: "T020 Fixes #17"
     checkout main
-    merge "fix/17-empty-list" tag: "PR 2 (you merge)"
-    checkout "001-feat/phase-2"
+    merge "issue/17-empty-list" tag: "PR 2 (you merge)"
+    checkout "phase/001-feat-p2-api"
     merge main id: "main into phase"
     commit id: "T005"
     commit id: "T006 (phase end: full suite)"
     checkout main
-    merge "001-feat/phase-2" tag: "PR 3 (you merge)"
+    merge "phase/001-feat-p2-api" tag: "PR 3 (you merge)"
 ```
 
 Phase 2 started before issue #17 was fixed: the fix has its own branch and PR, and `main` is then

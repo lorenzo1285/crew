@@ -258,6 +258,7 @@ Typical prompts during a run:
 | `run_prefix` | every tool command goes through it (`""` = none) | `uv run` |
 | `add_dependency` | the only way agents add packages | `uv add <package>` |
 | `main_branch` | PR target; never pushed to directly | `main` |
+| `branches` | `phase`, `task` and `issue` branch name patterns (rule 18); missing = phase branch only | `phase/{feature}-p{phase}-{slug}` |
 | `specs_dir` | Spec Kit feature folders | `specs` |
 | `constitution` | principles the agents apply and QA checks | `.specify/memory/constitution.md` |
 | `tests_dir` | the only folder `dev-tests` may write to (hook-enforced) | `tests` |

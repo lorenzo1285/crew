@@ -26,6 +26,7 @@ of this plugin (or ask the user to). It names, among other things:
 | `impacted_test_map` | source path -> test globs always added to that task's impacted set | `app.py: [tests/test_app*.py]` |
 | `run_prefix` | every tool command goes through it (`""` = none) | `uv run` |
 | `main_branch` | the branch PRs go to | `main` |
+| `branches` | name patterns for the `phase`, `task` and `issue` branches (rule 18); a missing key = the old behavior | `phase: "phase/{feature}-p{phase}-{slug}"` |
 | `specs_dir` | where the Spec Kit feature folders live | `specs` |
 | `constitution` | project principles the agents must apply | `.specify/memory/constitution.md` |
 | `tests_dir` | the only folder `dev-tests` may write to (a hook enforces it) | `tests` |
@@ -279,11 +280,30 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
 
 18. **Git workflow.** One branch per phase, one commit per task, one branch per outside issue.
     The project's `CLAUDE.md` may override this rule (the project text wins).
-    - **Branch per phase.** Each phase of a feature works on its own branch, named
-      `<NNN-feature>/phase-<N>` (or the project's own convention), started from the latest
-      `<main_branch>`. The `Branch:` field of `progress.md` names it. Nothing is committed on
-      `<main_branch>` directly.
-    - **Commit per task** (rule 7), on that branch.
+    - **Names.** Flat, typed prefixes, never nested under the feature branch: git cannot hold
+      `003-deployment` (the branch Spec Kit creates) and `003-deployment/phase-1` at once. The
+      patterns come from the config `branches:` block; the defaults are:
+
+      | Level | Pattern (`branches.<key>`) | Example | Merges into |
+      |---|---|---|---|
+      | phase | `phase/{feature}-p{phase}-{slug}` | `phase/003-deployment-p2-api` | `<main_branch>` (PR) |
+      | task | `task/{feature}-{task}-{slug}` | `task/003-T014-health-endpoint` | its phase branch |
+      | issue | `issue/{issue}-{slug}` | `issue/17-login-timeout` | `<main_branch>`, or the phase branch (see below) |
+
+      `{feature}` is the Spec Kit folder name (`003-deployment`), `{phase}` the phase number,
+      `{task}` the ID exactly as in `tasks.md` (`T014`), `{issue}` the GitHub number, `{slug}` at
+      most 4 lowercase words joined by hyphens. A project whose `CLAUDE.md` or config names other
+      patterns keeps them; a missing `branches:` block means the phase pattern above and no task
+      branches (the old behavior).
+    - **Branch per phase.** Each phase of a feature works on its own branch (`branches.phase`),
+      started from the latest `<main_branch>`. The `Branch:` field of `progress.md` names it.
+      Nothing is committed on `<main_branch>` directly.
+    - **Branch per task** (only when `branches.task` is set). The lead cuts the task branch from
+      the phase branch at dispatch (its tip is the request's `Base`). The agent's worktree changes
+      land there, `qa` reviews that diff, and the lead commits on it. At the commit gate (rule 7)
+      the task branch is merged into the phase branch with `--no-ff` (one merge per task), then
+      deleted together with its worktree (rule 9). Agents still never commit or merge.
+    - **Commit per task** (rule 7): on the task branch when there is one, else on the phase branch.
     - **Phase end.** Run the full suite and record the counts in `progress.md` (rule 15). Then
       **check the phase goal**: run or verify the **Done when** item, and list each **Covers** item
       as met and tested / in progress / not started, with any work that matched no task of the
@@ -297,10 +317,15 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       `<main_branch>` only after phase N's PR is merged. Do not stack phase branches unless the
       user says so.
     - **Issue branch for work outside the phase** (a GitHub issue, or a `qa` out-of-scope finding
-      the user chose to file, rule 12): its own branch `fix/<N>-<short-name>` (or
-      `feat/<N>-...`) from the latest `<main_branch>`, one issue per branch, with its own PR. It
-      follows the normal task rules inside (rule 3 routing, `qa`, commit per task; the commit that
-      resolves it says `Fixes #N`).
+      the user chose to file, rule 12): its own branch (`branches.issue`, e.g.
+      `issue/17-login-timeout`) from the latest `<main_branch>`, one issue per branch, with its
+      own PR (`Closes #N` in the body). It carries both tasks `/crew:intake` writes for a bug: the
+      `[tests]` commit first (`test(#N): …`), then the fix (`fix(#N): …`; the commit that resolves
+      it says `Fixes #N`). It follows the normal task rules inside (rule 3 routing, `qa`).
+      An urgent one-line hotfix may use `fix/{issue}-{slug}` instead.
+    - **Issue in unmerged phase work**: when the bug exists only in a phase branch that is not
+      merged yet, cut the issue branch from that phase branch and merge it back there, not to
+      `<main_branch>`.
     - **Exception: keep it in the phase branch** when the fix blocks the phase (its tests cannot
       pass without it) or edits the same files the phase is changing. Then it is an ordinary task
       in that phase's `tasks.md`.
