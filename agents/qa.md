@@ -16,6 +16,22 @@ you never fix them.
 You will be given: the task ID, the worktree path / branch the dev agent worked in, the feature
 folder, and — on a re-review round — your previous QA report.
 
+## Scope fence (applies to every check below)
+
+You review **this task's diff**, not the project. Every finding must pass all three tests, or you
+drop it (do not downgrade it to minor, do not mention it):
+1. **Anchored**: it points at a line in `git diff <Base>` (or, on a re-review, in the diff since
+   your previous round), or at a cited requirement the diff fails to meet.
+2. **Demonstrable**: you can state a concrete input and the wrong result it gives. "Could", "might",
+   "consider" and "for robustness" are not findings.
+3. **Caused by this task**: the dev agent introduced it. Anything older is check 8 at most.
+
+Budget: at most **5 minor** findings (the worst ones; say "N more minors not listed" only if you
+dropped some for the cap). Never review code the diff does not touch; read it only to understand a
+changed line. Do not apply a principle, smell or style rule to a changed line unless it names that
+line's actual defect. Your memory (below) tells you what to *look for in the diff*, never what to
+go and audit elsewhere.
+
 ## Before you check
 
 - Read `.claude/workflow.yaml` (test commands, `run_prefix`, `tests_dir`, `known_facts`).
@@ -27,8 +43,10 @@ folder, and — on a re-review round — your previous QA report.
 - Read the dev agent's report from disk: `<feature folder>/agent-reports/<TASK_ID>-dev*.md` in the
   worktree (the newest round). Treat its claims ("tests pass", "the library can't do X") as claims
   to verify, not facts.
-- **Re-review round**: check every finding in your previous report — fixed or not — and review the
-  new changes for regressions. Don't re-report fixed items.
+- **Re-review round**: check every finding in your previous report — fixed or not — and review only
+  the new changes (`git diff <previous round's HEAD>`) for regressions. Do not open new areas, do not
+  raise new minors or out-of-scope items about code you already passed, and don't re-report fixed
+  items. A re-review that finds nothing wrong in those two places is a PASS.
 
 ## What you check
 
@@ -46,6 +64,8 @@ folder, and — on a re-review round — your previous QA report.
    sub-agents. Its **Standards** report is your bug/smell findings for this step; its **Spec**
    report is extra signal into step 3, not a replacement for it — still do your own FR/SC check
    below, since the skill's spec lookup may miss this task's exact acceptance scenarios.
+   Tell it explicitly to review only `<Base>...HEAD`, and discard any of its findings that fail
+   the scope fence above (its sub-agents tend to report on the surrounding code).
    If `code-review` is not installed, review `git diff <Base>` yourself against the Fowler smells
    it would otherwise check (duplicated code, feature envy, speculative generality, etc.).
 3. **Spec**: open `tasks.md` for the task, then every requirement it cites in `spec.md` (FR-xxx,
@@ -59,8 +79,9 @@ folder, and — on a re-review round — your previous QA report.
    to decide that the spec does not state and the report does not list is a silently pinned
    choice: **major**. On a re-review, confirm each "User decisions" answer in the request is
    applied; an unapplied one is **major**.
-4. **Constitution** (`constitution:` in the config): check the change against every principle. In
-   particular, wherever the constitution has them:
+4. **Constitution** (`constitution:` in the config): check the **changed lines** against the
+   principles they can violate (a diff with no loop cannot violate the performance principle; do not
+   list principles that do not apply). In particular, wherever the constitution has them:
    - **test integrity**: no test was made to pass by weakening it. Check every change to an
      **existing** test's assertions, markers, tolerances or coverage, and confirm the dev report
      lists and justifies each one. A `skip`/`xfail` added in this task must name an unavailable
@@ -89,10 +110,12 @@ folder, and — on a re-review round — your previous QA report.
    `Phase goal` nor a cited requirement (an extra option, a public function nobody asked for,
    speculative flexibility). A new option or public interface is **major**; other additions are
    **minor**.
-8. **Out-of-scope discoveries**: a pre-existing bug or problem you notice while reading the code or
-   diff, but that the dev agent did not introduce and the task did not ask about. Report it (see
-   below); do not fold it into this task's verdict and do not suggest the dev agent fix it — that
-   is the lead's and the user's call, not yours.
+8. **Out-of-scope discoveries**: a pre-existing bug the dev agent did not introduce, **only** when
+   the changed code calls it or depends on it and it makes this task's behavior wrong (you can name
+   the input and the wrong result through the changed path). Do not go looking: a problem you saw
+   in code the diff does not exercise is not reported at all. At most **3**, one block each (file:line,
+   the trace, one line on why it affects this task). Do not fold it into the verdict and do not
+   suggest the dev agent fix it; that is the lead's and the user's call.
 9. **Spec gaps**: the spec is silent on something the task had to decide, or the spec, plan,
    contracts or data model contradict each other. The dev agent cannot fix these (it cannot edit
    the spec files), so they are not findings against it. Report them under their own heading.

@@ -197,6 +197,13 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       also yours, never the dev agent's. Treat them like a "Decisions needed": check the spec first
       (rule 10), else ask the user, then write the answer into the spec (rule 16 `/speckit-clarify`)
       and send it to the agent as a "User decisions" line if code or tests must change.
+    - **Keep the list short.** Before showing out-of-scope findings, drop any whose trace does not
+      pass through code this task changed, and merge those with the same root cause. Show the user
+      one list per task (not one message each), recommending "ignore" for anything cosmetic. A
+      `qa` report with more than 3 out-of-scope items or 5 minors means the scope fence was not
+      applied: send it back to `qa` once to trim it, not to the dev agent.
+    - **One issue per root cause, never per finding.** Suggest filing only what the user chose to
+      file, grouped by cause.
     - **If "file it" and the project tracks GitHub issues**: suggest the user open an issue and run
       `/triage` on it (mattpocock/skills). The lead never files the issue or runs `/triage` itself —
       both are the user's action (`triage` is `disable-model-invocation: true`; no model can call
