@@ -84,8 +84,8 @@ Key ideas:
    must show each test fails *for the right reason*. Behavior the spec doesn't state goes back to you
    as "Decisions needed" instead of being silently pinned.
 4. **QA is independent.** `qa` didn't write the code, can't edit files, runs the whole suite itself,
-   and checks each requirement has a test that would fail without it. QA's recommendations are
-   applied as written; the lead never substitutes its own fix.
+   and checks each requirement has a test that would fail without it. A dev agent that thinks a finding is wrong
+   disputes it with evidence, and the spec or you decide; the lead never substitutes its own fix.
 5. **The spec decides first.** Before asking you anything, the lead looks in `spec.md`, `tasks.md`,
    contracts, data model, research and the constitution. New answers are written back into the spec
    so they're never asked twice.
@@ -112,7 +112,7 @@ without asking.
 | R6 | Spec Kit in the project | `.specify/` + `.claude/skills/speckit-implement/` | `specify init --here --integration claude` |
 | R7 | constitution | `.specify/memory/constitution.md` filled in | `/speckit-constitution` |
 | R8 | `tdd` skill (dev, dev-tests) | `~/.claude/skills/tdd/SKILL.md` | `npx skills add mattpocock/skills -g -s tdd` |
-| R9 | `code-review` skill (qa, mattpocock's Standards+Spec version) | `~/.claude/skills/code-review/SKILL.md` | `npx skills add mattpocock/skills -g -s code-review` |
+| R9 | `code-review` skill (qa uses its Standards axis; mattpocock's version) | `~/.claude/skills/code-review/SKILL.md` | `npx skills add mattpocock/skills -g -s code-review` |
 | R10 | test runner works | run your `test_command` | project setup |
 | R11 | optional: `grilling`, `grill-with-docs`, `domain-modeling`, `diagnosing-bugs`, `claude-handoff`, `triage`, `setup-matt-pocock-skills` | skill list | `npx skills add mattpocock/skills -g -s grilling -s grill-with-docs -s domain-modeling -s diagnosing-bugs -s claude-handoff -s triage -s setup-matt-pocock-skills` |
 | R12 | plugin enabled | `/plugin` | see below |
@@ -285,7 +285,7 @@ crew/
 │   ├── dev.md                 # Opus, worktree, preloads tdd
 │   ├── dev-light.md           # Sonnet, worktree
 │   ├── dev-tests.md           # Sonnet, worktree, preloads tdd
-│   └── qa.md                  # Opus, read-only, preloads code-review, project memory
+│   └── qa.md                  # Opus, read-only, preloads code-review (Standards), project memory
 ├── hooks/hooks.json           # PreToolUse guards (apply to this plugin's agents only)
 ├── scripts/
 │   ├── guard-git-writes.sh    # agents: no commit/push/reset --hard/rebase/merge/tag/branch -D,
@@ -309,7 +309,7 @@ Plugin agents ignore `hooks:` in their own frontmatter, which is why the guards 
 ## Customizing and updating
 
 - **Models / effort / turn limits**: edit the frontmatter of `agents/*.md` (`model: opus|sonnet|haiku`
-  or a full model ID, `effort`, `maxTurns`).
+  or a full model ID, `effort`, `maxTurns`). Each dev agent's prompt also states its turn limit under *Turn limit*: change both.
 - **Rules**: edit `skills/workflow/SKILL.md`. Project-specific facts belong in each project's
   `.claude/workflow.yaml`, not in the plugin.
 - **Validate** after any change: `claude plugin validate .` and

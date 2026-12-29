@@ -39,7 +39,7 @@ flowchart TD
     DN -- no --> QA[qa reviews: base, diff scope,<br/>spec, constitution, full suite]
     QA --> V{Verdict}
     V -- "FAIL: critical/major" --> CAP{Fix rounds < max?}
-    CAP -- yes --> FX[Same agent fixes exactly the findings<br/>as QA wrote them — no lead fix]
+    CAP -- yes --> FX[Same agent fixes the findings it agrees with,<br/>disputes go to spec or user — no lead fix]
     FX --> QA
     CAP -- no --> UX([Stop: bring findings to the user])
     V -- "PASS with minors" --> MF[Same agent fixes the minors<br/>without asking — one pass]
