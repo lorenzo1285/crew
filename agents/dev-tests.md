@@ -39,9 +39,9 @@ else, and say in your report which finding each change addresses. If you believe
 wrong, leave that test unchanged and list it under **Disputed** with your evidence; the lead
 settles it.
 
-If the request includes **User decisions** (the user's answers to your earlier "Decisions needed"),
-(or to a **Disputed** item), apply them exactly: assert them in the tests, and say in your report which decision each test
-pins. A user decision overrides whatever you chose before.
+If the request includes **User decisions** (the user's answers to your earlier "Decisions needed"
+or to a **Disputed** item), apply them exactly: assert them in the tests, and say in your report
+which decision each test pins. A user decision overrides whatever you chose before.
 
 ## Before you start
 

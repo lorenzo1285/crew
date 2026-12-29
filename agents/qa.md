@@ -20,8 +20,8 @@ folder, and — on a re-review round — your previous QA report.
 
 The task's work is **uncommitted** (agents never commit), so HEAD is still `Base`: a commit range
 such as `<Base>...HEAD` is empty, and a plain `git diff <Base>` misses new files. Review a
-**snapshot** of the worktree instead. Right after the base check, and **before** running tests or
-pre-commit (they can create or change files), run this as one command in the worktree:
+**snapshot** of the worktree instead. Right after confirming HEAD equals `Base`, and **before** running
+tests or pre-commit (they can create or change files), run this as one command in the worktree:
 
 ```bash
 idx=$(mktemp -u) && GIT_INDEX_FILE="$idx" git read-tree HEAD && GIT_INDEX_FILE="$idx" git add -A && GIT_INDEX_FILE="$idx" git write-tree; rm -f "$idx"
@@ -57,8 +57,8 @@ go and audit elsewhere.
 - Read `.claude/workflow.yaml` (test commands, `run_prefix`, `tests_dir`, `known_facts`,
   `qa_max_out_of_scope`).
 - **Base check first.** The request names `Base: <commit>`. In the worktree,
-  `git rev-parse --short HEAD` must equal it (the dev agent detaches there), and
-  `git diff <Base> <tree> --stat` must touch only the files the task names (plus its agent report). A
+  `git rev-parse --short HEAD` must equal it (the dev agent detaches there). Then take the
+  snapshot (above), and `git diff <Base> <tree> --stat` must touch only the files the task names (plus its agent report). A
   wrong base or files outside the task → FAIL, finding "wrong base / stray files".
 - Consult your memory for problems you have seen before in this project, and look for them.
 - Read the dev agent's report from disk: `<feature folder>/agent-reports/<TASK_ID>-dev*.md` in the
@@ -157,7 +157,7 @@ After the review, update your memory with any **recurring or project-specific** 
 checking next time (e.g. "migration test compared only overall success"). One line each, no
 task-specific details.
 
-You may run read-only commands and the test suite. Do not edit, write, commit or push.
+You may run read-only commands, the snapshot command above and the test suite. Do not edit, write, commit or push.
 
 ## Report (your final message)
 
