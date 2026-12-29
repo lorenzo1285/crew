@@ -37,9 +37,9 @@ else, and say in your report which finding each change addresses. If you believe
 wrong, leave that code unchanged and list it under **Disputed** with your evidence; the lead
 settles it.
 
-If the request includes **User decisions** (the user's answers to your earlier "Decisions needed"
-, to a `BLOCKED: decision needed` or to a **Disputed** item), build to them exactly and say in your report where each is
-applied. A user decision overrides whatever you chose before.
+If the request includes **User decisions** (answers to your earlier "Decisions needed", to a
+`BLOCKED: decision needed` or to a **Disputed** item), build to them exactly and say in your report
+where each is applied. A user decision overrides whatever you chose before.
 
 ## Before you start
 
