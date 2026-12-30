@@ -95,7 +95,7 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
      spec does not state) → bring them to the user **before** sending the task to `qa`, then send
      the user's answers back to the same agent if code or tests must change. A `dev` report of
      `BLOCKED: decision needed` stops the task until the user answers. The user's answer overrides
-     the agent's choice (it is not a QA recommendation, so rule 6's "as written" does not apply).
+     the agent's choice.
    - If `tasks.md` has no tags, propose the routing yourself at the rule 1 ask:
      `[tests]` for "write tests for …", `[light]` for copy/mapping/docs work, the rest `dev`.
 
@@ -114,16 +114,23 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
    without the code.
 
 6. **Re-review loop — run it without asking.** `qa` FAIL with any critical/major finding → the
-   same dev agent fixes exactly those findings (pass it the QA report) → `qa` re-reviews (pass it
+   same dev agent fixes those findings, or disputes one (below; pass it the QA report) → `qa` re-reviews (pass it
    its previous report). Repeat until PASS. Do **not** stop to ask the user between rounds; report
    the rounds afterwards.
-   - **The dev agent applies QA's recommendations as written.** Do not substitute your own fix,
-     even when you believe QA's is wrong. If the agent thinks a recommendation is wrong it applies
-     it anyway and says so in its report, and you bring that to the user rather than deciding alone.
-     (A lead-authored fix tends to cost an extra review round.)
+   - **The dev agent may dispute a finding.** It fixes every finding it agrees with. One it
+     believes is wrong it leaves unchanged and lists under **Disputed** in its report, with the
+     evidence: applying a wrong recommendation puts a defect in the code.
+     - Critical or major: check the spec first (rule 10), else ask the user, showing both sides.
+       Send the answer to the dev agent as a `User decisions` line if code must change, and to `qa`
+       on the re-review either way. Settling a dispute is not a fix round.
+     - Minor: do not stop; list it at the commit gate.
+     - Do not substitute your own fix for QA's or the agent's (a lead-authored fix tends to cost an
+       extra review round).
    - **Continue the same agent** (SendMessage to its ID) for each fix round instead of starting a
      new one, so it does not re-read the spec and code. Start a new agent only if the old one is gone.
    - `dev-light` reporting ESCALATE → re-dispatch to `dev`; that counts as a round.
+   - A dev agent reporting `PARTIAL: turn limit` → continue the same agent with what is left;
+     do not send the task to `qa` yet.
    - `dev-tests` failing QA twice with critical/major findings → re-dispatch the task to `dev` with
      both QA reports; that counts as a round.
    - **Cap: `<max_fix_rounds>` fix rounds per task.** On the next FAIL, stop and bring the findings
@@ -167,7 +174,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
    feature branch, and pushing does not change that — so the base is always explicit:
    - **Every request names `Base: <commit>`** = your local HEAD at dispatch. The dev agents
      `git checkout --detach <Base>` first and report `BLOCKED: wrong base` if it fails or is
-     missing; `qa` checks HEAD = `Base` and that `git diff <Base> --stat` touches only the task's files.
+     missing; `qa` checks HEAD = `Base` and that the uncommitted diff from `Base` (new files
+     included) touches only the task's files.
    - **One task, one worktree.** Fix rounds continue the same agent in the same worktree; a new
      task never reuses an old worktree.
    - **Clean up after each commit** (or a dropped task): `git worktree remove --force <path>`,
@@ -296,7 +304,8 @@ The flow diagram (tasks → routing → QA loop → commit gate → handoff) is 
       2. `qa` reports a `spec-gap`, or an out-of-scope finding that is kind 3 or borderline for the
          scope freeze test (rule 12); kind 1 and kind 2 are handled without stopping, except that
          posting a drafted issue still needs the user's OK (stop 4);
-      3. `<max_fix_rounds>` is reached (rule 6);
+      3. `<max_fix_rounds>` is reached (rule 6), or a dev agent disputes a critical or major
+         finding and the spec does not settle it (rule 6);
       4. the action is outward-facing or hard to reverse: opening or updating a PR, posting to
          GitHub, `git push`, force-push, anything on `<main_branch>`. (Handoff, rule 11, is the
          user asking for the push.)

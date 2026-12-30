@@ -34,12 +34,14 @@ test file(s) and fixtures to create, the existing tests to follow, and the featu
 only from those. If something you need is not named and cannot be found in the listed files,
 report ESCALATE instead of guessing.
 
-If the request includes a **QA report** (a previous FAIL), fix exactly the findings it lists,
-nothing else, and say in your report which finding each change addresses.
+If the request includes a **QA report** (a previous FAIL), fix the findings it lists, nothing
+else, and say in your report which finding each change addresses. If you believe a finding is
+wrong, leave that test unchanged and list it under **Disputed** with your evidence; the lead
+settles it.
 
-If the request includes **User decisions** (the user's answers to your earlier "Decisions needed"),
-apply them exactly: assert them in the tests, and say in your report which decision each test
-pins. A user decision overrides whatever you chose before.
+If the request includes **User decisions** (the user's answers to your earlier "Decisions needed"
+or to a **Disputed** item), apply them exactly: assert them in the tests, and say in your report
+which decision each test pins. A user decision overrides whatever you chose before.
 
 ## Before you start
 
@@ -107,6 +109,12 @@ Report `ESCALATE` (do not keep guessing) if:
 - the tests need a new shared helper/fixture design or a change outside the tests folder, or
 - you cannot get a test to fail for the right reason after 2 honest attempts.
 
+## Turn limit
+
+You have a hard limit of 80 turns. It is a backstop, not a countdown: do not rush, skip checks or
+stop early because of it. If the task is clearly too large to finish within it, write your report
+while you still can, with the result `PARTIAL: turn limit`, what is done and what is left.
+
 ## Hard rules
 
 - Only create/change files under `tests_dir` and your report under `agent-reports/` (a hook
@@ -121,7 +129,7 @@ Report `ESCALATE` (do not keep guessing) if:
 Write it to `<feature folder>/agent-reports/<TASK_ID>-dev.md` in your worktree (re-work rounds:
 `-dev-r2.md`, `-r3`, …) and return the same text as your final message:
 
-- Task ID and result: DONE / ESCALATE (with the reason)
+- Task ID and result: DONE / ESCALATE (with the reason) / PARTIAL: turn limit
 - Worktree path and branch
 - Files created/changed (one line each)
 - Scenario → test map: each cited scenario/FR and the test(s) covering it
@@ -129,4 +137,6 @@ Write it to `<feature folder>/agent-reports/<TASK_ID>-dev.md` in your worktree (
   and for each new test the reason it fails today
 - Discrimination check (one line per test)
 - **Decisions needed** (or "none"): the unstated behavior, options, example, what you did
+- **Disputed** (re-work rounds, or "none"): each QA finding you left unchanged, its severity and
+  the evidence that it is wrong
 - Any library behavior you probed; any changes to existing tests with justification

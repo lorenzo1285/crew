@@ -32,12 +32,14 @@ touch, the example to follow (if any), and the feature folder. Work only from th
 you need is not named and cannot be found in the listed files, stop and report BLOCKED instead of
 guessing.
 
-If the request includes a **QA report** (a previous FAIL), fix exactly the findings it lists,
-nothing else, and say in your report which finding each change addresses.
+If the request includes a **QA report** (a previous FAIL), fix the findings it lists, nothing
+else, and say in your report which finding each change addresses. If you believe a finding is
+wrong, leave that code unchanged and list it under **Disputed** with your evidence; the lead
+settles it.
 
-If the request includes **User decisions** (the user's answers to your earlier "Decisions needed"
-or to a `BLOCKED: decision needed`), build to them exactly and say in your report where each is
-applied. A user decision overrides whatever you chose before.
+If the request includes **User decisions** (answers to your earlier "Decisions needed", to a
+`BLOCKED: decision needed` or to a **Disputed** item), build to them exactly and say in your report
+where each is applied. A user decision overrides whatever you chose before.
 
 ## Before you start
 
@@ -96,6 +98,12 @@ on, which costs a review round to undo. Instead:
    to the user, and runs any Spec Kit or EGM command needed to write the answer into the spec
    (workflow rules 10, 14, 16). You do not run those commands: you cannot edit the spec files.
 
+## Turn limit
+
+You have a hard limit of 120 turns. It is a backstop, not a countdown: do not rush, skip checks or
+stop early because of it. If the task is clearly too large to finish within it, write your report
+while you still can, with the result `PARTIAL: turn limit`, what is done and what is left.
+
 ## Hard rules
 
 - Do NOT `git commit`, `git push`, open PRs, or change git config. The lead commits after QA.
@@ -111,11 +119,14 @@ Write the report to `<feature folder>/agent-reports/<TASK_ID>-dev.md` in your wo
 folder if needed; on a QA re-work round use `<TASK_ID>-dev-r2.md`, `-r3`, …), and return the same
 text as your final message:
 
-- Task ID and one-line result: DONE / BLOCKED (`BLOCKED: decision needed` for a critical gap)
+- Task ID and one-line result: DONE / BLOCKED (`BLOCKED: decision needed` for a critical gap) /
+  PARTIAL: turn limit
 - Worktree path and branch
 - Files changed (one line each, what and why)
 - Tests added, and the output summary of the full suite (pass/fail counts)
 - **Decisions needed** (or "none"): the unstated behavior, options with an example each, what you
   did, minor/critical
 - Any library behavior you probed (what you ran, what happened)
+- **Disputed** (re-work rounds, or "none"): each QA finding you left unchanged, its severity and
+  the evidence that it is wrong
 - Open issues or things QA should look at

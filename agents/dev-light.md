@@ -30,7 +30,9 @@ The lead's request names: task ID, cited requirements, the files to touch, the e
 to copy, and the feature folder. Work only from those; if something is missing, report ESCALATE.
 If the request names a contract file under `contracts/`, read it and follow it; you do not read
 contracts on your own.
-If the request includes a QA report (previous FAIL), fix exactly its findings and nothing else.
+If the request includes a QA report (previous FAIL), fix its findings and nothing else. If you
+believe a finding is wrong, leave that code unchanged and list it under **Disputed** with your
+evidence; the lead settles it. A `User decisions` line in the request is that answer: apply it.
 
 ## Before you start
 
@@ -66,6 +68,12 @@ Stop and report `ESCALATE` (do not keep guessing) if:
 - the task needs a design decision, a new mechanism, or changes outside the files it names, or
 - the example/mapping does not cover a case you meet.
 
+## Turn limit
+
+You have a hard limit of 40 turns. It is a backstop, not a countdown: do not rush, skip checks or
+stop early because of it. If the task is clearly too large to finish within it, write your report
+while you still can, with the result `PARTIAL: turn limit`, what is done and what is left.
+
 ## Hard rules
 
 - Do NOT `git commit`, `git push`, open PRs, or change git config (a hook blocks these).
@@ -78,11 +86,13 @@ Stop and report `ESCALATE` (do not keep guessing) if:
 Write it to `<feature folder>/agent-reports/<TASK_ID>-dev.md` in your worktree (re-work rounds:
 `-dev-r2.md`, …) and return the same text as your final message:
 
-- Task ID and result: DONE / ESCALATE (with the reason)
+- Task ID and result: DONE / ESCALATE (with the reason) / PARTIAL: turn limit
 - Worktree path and branch
 - Files changed (one line each)
 - Exactly which tests you ran (full suite or the impacted files) and their pass/fail counts; a
   partial run is never reported as a full pass
 - Anything that did not match the example or mapping
+- **Disputed** (re-work rounds, or "none"): each QA finding you left unchanged, its severity and
+  the evidence that it is wrong
 - On ESCALATE: one line saying what the example or mapping did not cover, with a concrete example
   (e.g. "mapping has no row for column `status_2`"), so `dev` does not have to rediscover it
